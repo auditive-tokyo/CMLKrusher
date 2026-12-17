@@ -1,0 +1,31 @@
+# CMLKrusher
+
+CamelCrusher 風の Max for Live オーディオエフェクト（Ableton Live 用）。無料で配る。
+DSP は camelcrusher-rebuilt の `src/core/ModernProcessor.cpp`（元のプラグインの静的解析をもとに書き直したもの）を gen~ の GenExpr に移したもの。歪みだけでなく、フィルタ、コンプ、Phat、Mix、Volume まで全部を再現している。
+
+## 守ること
+
+- 名前に「Camel」を入れない。説明文で「CamelCrusher 風」と書くのはよい。README と配布ページには「非公式で、Apple / Camel Audio とは関係ない」という一文を必ず入れる。
+- 元のプラグインの UI 画像は使わない。UI は Live の標準オブジェクト（`live.dial` など）で組む。
+- 他人の M4L デバイス（LiveCrusher、injaz など）のコードや係数表を入れない。DSP は camelcrusher-rebuilt の式から自分で書く。
+- DSP を変えるときは、camelcrusher-rebuilt の `ModernProcessor.cpp` と食い違わないようにする。意図して変えるときは、その違いを README に書く。
+
+## 作業の流れ
+
+- DSP の元は `dsp/cmlkrusher.genexpr`。編集したら `python3 tools/build_gendsp.py` で `device/cmlkrusher.gendsp` を作り直す（`.gendsp` を直接編集しない）。
+- 確認：`python3 tests/compare_reference.py`
+  - GenExpr を Python に変換して動かし（`tests/genexpr_py.py`）、camelcrusher-rebuilt の C++ と同じ入力で比べる。差が 5e-4 以下なら合格（C++ は float、gen~ は double なので、ぴったりは一致しない）。
+  - 隣に camelcrusher-rebuilt があり、`build/libcamelcrusher_core.a` までビルドされている必要がある（場所は `CAMELCRUSHER_REBUILT_DIR` で変えられる）。
+  - `genexpr_py.py` が分かるのは、このファイルで使っている GenExpr の書き方だけ。新しい書き方や gen の演算子を使ったら、そちらも直す。
+- GenExpr の注意：
+  - `mix`、`step`、`scale` など、gen の演算子と同じ名前を変数や Param に使わない。
+  - 状態（History）は先頭でローカル変数に読み、最後に書き戻す。History への書き込みがいつ見えるかに頼らない。
+- Max 8 でも動く部品だけを使う（`jsui`、`filtergraph~` など。Max 9 で増えた `v8ui` は使わない）。Live 12.2 より前（同梱の Max が 8）の人にも届けるため。
+- デバイスの中身（UI、配線、`plugin~` → `gen~` → `plugout~`）は `python3 tools/build_device_patch.py` で `device/CMLKrusher-patch.maxpat` に書き出す。
+  - Max の編集画面で開いて全部コピーし、`device/CMLKrusher.amxd` の中身と入れ替えて保存する。`.amxd` は独自のバイナリ形式なので、直接は作らない。
+  - Live に見せるのはプレゼンテーション表示（つまみとボタンだけ）。貼り付けではパッチャーの設定は移らないので、デバイスの Patcher Inspector で「Open in Presentation」を一度オンにしておく。
+  - コピーも、デバイス側での削除と貼り付けも、パッチ表示（編集画面、⌥⌘E で切り替え）で行う。プレゼンテーション表示で ⌘A を押すと、つまみとボタンしか選ばれない。配線や `gen~` が抜け落ちるか、削除しきれずに残る。maxpat をパッチ表示で開くようにしているのはこのため。
+- 工場出荷プリセット（元の 20 個）は `presets/factory.json` に置き、デバイスの Preset メニューに入れている。
+  - `factory.json` は `python3 tools/import_factory_presets.py` で、camelcrusher-rebuilt の `src/core/DefaultLegacyFactoryBank.cpp` から作る（手で編集しない）。
+  - メニューで選ぶと、各つまみとボタンに値を送る（手で回したのと同じ）。メニュー自体は Live から隠している（保存も自動化もしない）。Set を開いたときに、保存したつまみの値をプリセットで上書きしないため。
+  - 元の MasterOn はつまみがないので使わない（Live のデバイスのオン／オフで代わりになる）。

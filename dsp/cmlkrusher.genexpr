@@ -1,0 +1,419 @@
+// CMLKrusher DSP (GenExpr, for a gen~ codebox).
+//
+// Port of camelcrusher-rebuilt's src/core/ModernProcessor.cpp. Keep the two in
+// step: the constants and the order of operations below follow that file.
+//
+// Signal path, per frame:
+//   Mech -> low-pass filter (+ safety limiter) -> Tube -> compressor
+//   -> dry/wet mix -> volume -> hard clip at +-0.9999
+//
+// Like the original, the controls are read once every 64 frames (a "slice"):
+//   - the filter cutoff glides to its new value across the slice, with the
+//     coefficients refreshed every 16 frames; resonance changes at once
+//   - the compressor's input gain uses the amount of the previous slice
+//   - mix and volume ramp linearly across the slice
+//
+// All state is loaded into locals at the top and stored back at the end, so
+// the code does not depend on when a History write becomes visible.
+
+// ---------------------------------------------------------------- curves
+
+// Mech: gain 1 + 10 * amount, linear up to 0.75, then a flatter line that
+// maps a full-scale input back to 1.
+mech_shape(x, amount) {
+	knee = 0.75;
+	g = 1 + 10 * amount;
+	d = x * g;
+	m = abs(d);
+	y = d;
+	if (m > knee) {
+		slope = (1 - knee) / (g - knee);
+		y = sign(d) * (knee + (m - knee) * slope);
+	}
+	return y;
+}
+
+// Tube: gain 1 + 4 * amount, linear up to 0.6, then a parabola that reaches
+// 1 at a full-scale input and folds back beyond it (no clamp).
+tube_shape(x, amount) {
+	knee = 0.6;
+	g = 1 + 4 * amount;
+	d = x * g;
+	m = abs(d);
+	y = d;
+	if (m > knee) {
+		u = (m - knee) / (g - knee);
+		y = sign(d) * (knee + (1 - knee) * u * (2 - u));
+	}
+	return y;
+}
+
+// Cutoff knob (0..1) to Hertz: 80 Hz .. 16 kHz on a -log10(1 - x) law.
+cutoff_hz(c) {
+	hz = 80;
+	if (c >= 1) {
+		hz = 16000;
+	} else if (c > 0) {
+		p = -0.25 * log10(1 - c);
+		if (p > 1) {
+			hz = 16000;
+		} else if (p >= 0.0000001) {
+			hz = 80 + 15920 * p;
+		}
+	}
+	return hz;
+}
+
+// Audio EQ Cookbook low-pass, Q = 1 + 6 * resonance. Returns b0, b1, a1, a2
+// (b2 equals b0). The cutoff stays a hundredth of a semitone below Nyquist.
+lowpass_coeffs(c, r, sr) {
+	hz = min(cutoff_hz(c), sr * 0.5 * pow(2, -0.01 / 12));
+	q = 1 + 6 * r;
+	w = twopi * hz / sr;
+	cw = cos(w);
+	alpha = sin(w) / (2 * q);
+	norm = 1 / (1 + alpha);
+	feed = (1 - cw) * norm;
+	return feed * 0.5, feed, -2 * cw * norm, (1 - alpha) * norm;
+}
+
+// Peak envelope with straight slopes: falls by `fall` every frame and rises
+// by at most `rise`.
+slew(v, level, rise, fall) {
+	decayed = v - fall;
+	up = clamp(level - decayed, 0, rise);
+	return max(decayed + up, 0);
+}
+
+// Compressor: gain that puts a level (already multiplied by the input gain)
+// on the limiter curve. Same parabola as the tube, from 0.31 to 1.
+comp_curve_gain(level, ig) {
+	knee = 0.31;
+	g = 1;
+	if (level > knee) {
+		u = (level - knee) / (ig - knee);
+		g = (knee + (1 - knee) * u * (2 - u)) / level;
+	}
+	return g;
+}
+
+// ---------------------------------------------------------------- controls
+
+Param dist_on(1, min=0, max=1);
+Param mech(0, min=0, max=1);
+Param tube(0, min=0, max=1);
+Param filter_on(0, min=0, max=1);
+Param cutoff(1, min=0, max=1);
+Param res(0, min=0, max=1);
+Param comp_on(0, min=0, max=1);
+Param comp(0, min=0, max=1);
+Param phat(0, min=0, max=1);
+Param drywet(1, min=0, max=1);
+Param volume(1, min=0, max=1);
+
+// ---------------------------------------------------------------- state
+
+History slice_pos(0);
+
+// Controls latched at the start of the slice.
+History k_dist(0);
+History k_mech(0);
+History k_tube(0);
+History k_filter(0);
+History k_cut(1);
+History k_res(0);
+History k_comp_on(0);
+History k_phat(0);
+
+// Filter.
+History f_init(0);
+History f_cut(1);
+History f_res(0);
+History f_gliding(0);
+History f_glide(0);
+History f_b0(0);
+History f_b1(0);
+History f_a1(0);
+History f_a2(0);
+History xl1(0);
+History xl2(0);
+History yl1(0);
+History yl2(0);
+History xr1(0);
+History xr2(0);
+History yr1(0);
+History yr2(0);
+History lim_env(0);
+History lim_gain(1);
+History lim_rec(0);
+
+// Compressor.
+History c_env(0);
+History c_applied(0);
+History c_ig(1);
+History c_gain(1);
+History c_rec(0);
+
+// Mix and volume.
+History m_init(0);
+History m_last_mix(1);
+History m_last_gain(1);
+History m_mix(1);
+History m_gain(1);
+History m_mix_inc(0);
+History m_gain_inc(0);
+
+// ---------------------------------------------------------------- load
+
+pos = slice_pos;
+
+kd = k_dist;
+km = k_mech;
+kt = k_tube;
+kf = k_filter;
+kc = k_cut;
+kr = k_res;
+kco = k_comp_on;
+kph = k_phat;
+
+finit = f_init;
+fcut = f_cut;
+fres = f_res;
+fgliding = f_gliding;
+fglide = f_glide;
+b0 = f_b0;
+b1 = f_b1;
+a1 = f_a1;
+a2 = f_a2;
+lx1 = xl1;
+lx2 = xl2;
+ly1 = yl1;
+ly2 = yl2;
+rx1 = xr1;
+rx2 = xr2;
+ry1 = yr1;
+ry2 = yr2;
+lenv = lim_env;
+lgain = lim_gain;
+lrec = lim_rec;
+
+cenv = c_env;
+capplied = c_applied;
+cig = c_ig;
+cgain = c_gain;
+crec = c_rec;
+
+minit = m_init;
+mlastmix = m_last_mix;
+mlastgain = m_last_gain;
+mmix = m_mix;
+mgain = m_gain;
+mmixinc = m_mix_inc;
+mgaininc = m_gain_inc;
+
+sr = samplerate;
+
+// ---------------------------------------------------------------- slice start
+
+if (pos == 0) {
+	kd = dist_on >= 0.5;
+	km = clamp(mech, 0, 1);
+	kt = clamp(tube, 0, 1);
+	kf = filter_on >= 0.5;
+	kc = clamp(cutoff, 0, 1);
+	kr = clamp(res, 0, 1);
+	kco = comp_on >= 0.5;
+	kph = phat >= 0.5;
+
+	if (kf) {
+		if (finit == 0) {
+			fcut = kc;
+			fres = kr;
+			finit = 1;
+			b0, b1, a1, a2 = lowpass_coeffs(fcut, fres, sr);
+		} else if (kr != fres) {
+			// Resonance switches at once; the cutoff keeps its position.
+			fres = kr;
+			b0, b1, a1, a2 = lowpass_coeffs(fcut, fres, sr);
+		}
+		fgliding = kc != fcut;
+		fglide = (kc - fcut) / 64;
+	}
+
+	if (kco) {
+		// The input gain comes from the previous slice's amount.
+		cig = 1 / (1 - capplied);
+		capplied = min(clamp(comp, 0, 1), 0.99);
+	}
+
+	target_mix = clamp(drywet, 0, 1);
+	target_gain = pow(clamp(volume, 0, 1), 2.737);
+	if (minit == 0) {
+		mlastmix = target_mix;
+		mlastgain = target_gain;
+		minit = 1;
+	}
+	mmix = mlastmix;
+	mgain = mlastgain;
+	mmixinc = (target_mix - mlastmix) / 64;
+	mgaininc = (target_gain - mlastgain) / 64;
+	mlastmix = target_mix;
+	mlastgain = target_gain;
+}
+
+// ---------------------------------------------------------------- process
+
+dl = in1;
+dr = in2;
+l = dl;
+r = dr;
+
+if (kd && km > 0) {
+	l = mech_shape(l, km);
+	r = mech_shape(r, km);
+}
+
+if (kf) {
+	yl = b0 * l + b1 * lx1 + b0 * lx2 - a1 * ly1 - a2 * ly2;
+	lx2 = lx1;
+	lx1 = l;
+	ly2 = ly1;
+	ly1 = fixdenorm(yl);
+
+	yr = b0 * r + b1 * rx1 + b0 * rx2 - a1 * ry1 - a2 * ry2;
+	rx2 = rx1;
+	rx1 = r;
+	ry2 = ry1;
+	ry1 = fixdenorm(yr);
+
+	l = yl;
+	r = yr;
+
+	// The cutoff moves on every 16 frames, so the first 16 use the old value.
+	if (fgliding && (pos == 15 || pos == 31 || pos == 47 || pos == 63)) {
+		fcut = fcut + fglide * 16;
+		b0, b1, a1, a2 = lowpass_coeffs(fcut, fres, sr);
+	}
+
+	if (pos == 63) {
+		if (fgliding) {
+			fcut = kc;
+			fgliding = 0;
+		}
+		// Drop the feedback history when it has run away.
+		if (abs(ly1) > 1000 || abs(ly2) > 1000) {
+			ly1 = 0;
+			ly2 = 0;
+		}
+		if (abs(ry1) > 1000 || abs(ry2) > 1000) {
+			ry1 = 0;
+			ry2 = 0;
+		}
+	}
+
+	// Safety limiter: only acts when the resonance pushes the output past 1,
+	// then recovers over 7.5 s.
+	peak = max(abs(l), abs(r));
+	lenv = slew(lenv, peak, 1 / (0.0075 * sr), 1 / (0.05 * sr));
+	if (lenv > 1) {
+		needed = 1 / lenv;
+		if (needed < lgain) {
+			lgain = needed;
+			lrec = (1 - needed) / (7.5 * sr);
+		}
+	}
+	if (lgain < 1) {
+		l = l * lgain;
+		r = r * lgain;
+		lgain = min(lgain + lrec, 1);
+	}
+}
+
+if (kd && kt > 0) {
+	l = tube_shape(l, kt);
+	r = tube_shape(r, kt);
+}
+
+if (kco) {
+	level = max(abs(l), abs(r));
+	// Without Phat the detector follows a 30 ms / 80 ms envelope; with Phat
+	// it reacts to every frame.
+	if (kph == 0) {
+		cenv = slew(cenv, level, 1 / (0.03 * sr), 1 / (0.08 * sr));
+		level = cenv;
+	}
+	l = l * cig;
+	r = r * cig;
+	level = level * cig;
+	if (level > 0.31) {
+		target = comp_curve_gain(level, cig);
+		if (target < cgain) {
+			// Immediate attack, then a straight climb back to 1 in 0.25 ms.
+			cgain = target;
+			crec = (1 - target) / (0.00025 * sr);
+		}
+	}
+	if (cgain < 1) {
+		l = l * cgain;
+		r = r * cgain;
+		cgain = min(cgain + crec, 1);
+	}
+}
+
+out1 = clamp((dl + (l - dl) * mmix) * mgain, -0.9999, 0.9999);
+out2 = clamp((dr + (r - dr) * mmix) * mgain, -0.9999, 0.9999);
+mmix = mmix + mmixinc;
+mgain = mgain + mgaininc;
+
+pos = pos + 1;
+if (pos >= 64) {
+	pos = 0;
+}
+
+// ---------------------------------------------------------------- store
+
+slice_pos = pos;
+
+k_dist = kd;
+k_mech = km;
+k_tube = kt;
+k_filter = kf;
+k_cut = kc;
+k_res = kr;
+k_comp_on = kco;
+k_phat = kph;
+
+f_init = finit;
+f_cut = fcut;
+f_res = fres;
+f_gliding = fgliding;
+f_glide = fglide;
+f_b0 = b0;
+f_b1 = b1;
+f_a1 = a1;
+f_a2 = a2;
+xl1 = lx1;
+xl2 = lx2;
+yl1 = ly1;
+yl2 = ly2;
+xr1 = rx1;
+xr2 = rx2;
+yr1 = ry1;
+yr2 = ry2;
+lim_env = lenv;
+lim_gain = lgain;
+lim_rec = lrec;
+
+c_env = cenv;
+c_applied = capplied;
+c_ig = cig;
+c_gain = cgain;
+c_rec = crec;
+
+m_init = minit;
+m_last_mix = mlastmix;
+m_last_gain = mlastgain;
+m_mix = mmix;
+m_gain = mgain;
+m_mix_inc = mmixinc;
+m_gain_inc = mgaininc;

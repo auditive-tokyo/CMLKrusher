@@ -1,0 +1,322 @@
+[
+  {
+    "name": "Annihilate",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.0,
+      "tube": 0.34,
+      "filter_on": 0.0,
+      "cutoff": 0.35,
+      "res": 0.05,
+      "comp_on": 1.0,
+      "comp": 0.905,
+      "phat": 1.0,
+      "drywet": 1.0,
+      "volume": 0.78
+    }
+  },
+  {
+    "name": "American Crunch",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.28,
+      "tube": 1.0,
+      "filter_on": 1.0,
+      "cutoff": 1.0,
+      "res": 0.475,
+      "comp_on": 1.0,
+      "comp": 0.815,
+      "phat": 1.0,
+      "drywet": 0.0,
+      "volume": 0.655
+    }
+  },
+  {
+    "name": "American HiGain",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 1.0,
+      "tube": 1.0,
+      "filter_on": 1.0,
+      "cutoff": 0.445,
+      "res": 0.725,
+      "comp_on": 1.0,
+      "comp": 0.815,
+      "phat": 1.0,
+      "drywet": 1.0,
+      "volume": 0.605
+    }
+  },
+  {
+    "name": "British Clean",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.05,
+      "tube": 0.075,
+      "filter_on": 1.0,
+      "cutoff": 1.0,
+      "res": 0.0,
+      "comp_on": 1.0,
+      "comp": 0.71,
+      "phat": 0.0,
+      "drywet": 0.615,
+      "volume": 0.84
+    }
+  },
+  {
+    "name": "British Crunch",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.28,
+      "tube": 1.0,
+      "filter_on": 1.0,
+      "cutoff": 1.0,
+      "res": 0.05,
+      "comp_on": 1.0,
+      "comp": 0.815,
+      "phat": 1.0,
+      "drywet": 1.0,
+      "volume": 0.645
+    }
+  },
+  {
+    "name": "British HiGain",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 1.0,
+      "tube": 1.0,
+      "filter_on": 1.0,
+      "cutoff": 1.0,
+      "res": 1.0,
+      "comp_on": 1.0,
+      "comp": 1.0,
+      "phat": 1.0,
+      "drywet": 1.0,
+      "volume": 0.64
+    }
+  },
+  {
+    "name": "Bass Maker",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.02,
+      "tube": 0.625,
+      "filter_on": 1.0,
+      "cutoff": 0.17,
+      "res": 0.125,
+      "comp_on": 1.0,
+      "comp": 0.725,
+      "phat": 1.0,
+      "drywet": 1.0,
+      "volume": 0.775
+    }
+  },
+  {
+    "name": "Clean Rainbow",
+    "values": {
+      "dist_on": 0.0,
+      "mech": 0.02,
+      "tube": 0.0,
+      "filter_on": 1.0,
+      "cutoff": 0.825,
+      "res": 1.0,
+      "comp_on": 1.0,
+      "comp": 0.91,
+      "phat": 0.0,
+      "drywet": 1.0,
+      "volume": 0.7
+    }
+  },
+  {
+    "name": "Tube Warmth",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.0,
+      "tube": 0.37,
+      "filter_on": 1.0,
+      "cutoff": 1.0,
+      "res": 0.19,
+      "comp_on": 0.0,
+      "comp": 0.0,
+      "phat": 0.0,
+      "drywet": 1.0,
+      "volume": 1.0
+    }
+  },
+  {
+    "name": "Dark Crunch",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.895,
+      "tube": 0.0,
+      "filter_on": 1.0,
+      "cutoff": 0.945,
+      "res": 0.17,
+      "comp_on": 1.0,
+      "comp": 0.91,
+      "phat": 0.0,
+      "drywet": 1.0,
+      "volume": 0.615
+    }
+  },
+  {
+    "name": "Destroyer",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.8,
+      "tube": 0.94,
+      "filter_on": 1.0,
+      "cutoff": 0.58,
+      "res": 1.0,
+      "comp_on": 1.0,
+      "comp": 0.91,
+      "phat": 1.0,
+      "drywet": 1.0,
+      "volume": 0.6
+    }
+  },
+  {
+    "name": "Ultra Phat",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.18,
+      "tube": 0.985,
+      "filter_on": 0.0,
+      "cutoff": 1.0,
+      "res": 0.175,
+      "comp_on": 1.0,
+      "comp": 0.67,
+      "phat": 0.0,
+      "drywet": 1.0,
+      "volume": 0.665
+    }
+  },
+  {
+    "name": "Distort",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 1.0,
+      "tube": 1.0,
+      "filter_on": 1.0,
+      "cutoff": 0.69,
+      "res": 1.0,
+      "comp_on": 1.0,
+      "comp": 0.91,
+      "phat": 1.0,
+      "drywet": 1.0,
+      "volume": 0.595
+    }
+  },
+  {
+    "name": "Dream",
+    "values": {
+      "dist_on": 0.0,
+      "mech": 0.02,
+      "tube": 0.0,
+      "filter_on": 1.0,
+      "cutoff": 0.765,
+      "res": 0.935,
+      "comp_on": 1.0,
+      "comp": 0.91,
+      "phat": 0.0,
+      "drywet": 1.0,
+      "volume": 0.65
+    }
+  },
+  {
+    "name": "More Beef",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.0,
+      "tube": 0.2,
+      "filter_on": 0.0,
+      "cutoff": 0.5,
+      "res": 0.0,
+      "comp_on": 1.0,
+      "comp": 0.78,
+      "phat": 0.0,
+      "drywet": 1.0,
+      "volume": 0.76
+    }
+  },
+  {
+    "name": "Santana Row",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.44,
+      "tube": 0.58,
+      "filter_on": 1.0,
+      "cutoff": 0.615,
+      "res": 0.935,
+      "comp_on": 0.0,
+      "comp": 0.91,
+      "phat": 0.0,
+      "drywet": 1.0,
+      "volume": 0.7
+    }
+  },
+  {
+    "name": "Fuzz Filter",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.205,
+      "tube": 0.76,
+      "filter_on": 1.0,
+      "cutoff": 0.43,
+      "res": 0.38,
+      "comp_on": 1.0,
+      "comp": 0.4328,
+      "phat": 1.0,
+      "drywet": 0.27,
+      "volume": 1.0
+    }
+  },
+  {
+    "name": "Subtle Master",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.0,
+      "tube": 0.105,
+      "filter_on": 1.0,
+      "cutoff": 1.0,
+      "res": 0.095,
+      "comp_on": 1.0,
+      "comp": 0.1,
+      "phat": 0.0,
+      "drywet": 1.0,
+      "volume": 1.0
+    }
+  },
+  {
+    "name": "YouWereWarned",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 0.94,
+      "tube": 0.965,
+      "filter_on": 1.0,
+      "cutoff": 0.71,
+      "res": 0.345,
+      "comp_on": 1.0,
+      "comp": 0.39,
+      "phat": 1.0,
+      "drywet": 0.685,
+      "volume": 0.645
+    }
+  },
+  {
+    "name": "Turn it to 11",
+    "values": {
+      "dist_on": 1.0,
+      "mech": 1.0,
+      "tube": 1.0,
+      "filter_on": 1.0,
+      "cutoff": 0.695,
+      "res": 1.0,
+      "comp_on": 1.0,
+      "comp": 1.0,
+      "phat": 1.0,
+      "drywet": 1.0,
+      "volume": 0.555
+    }
+  }
+]
