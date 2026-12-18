@@ -19,6 +19,9 @@ one sets every control, as if turned by hand. The menu itself is hidden from
 Live (not stored, not automatable), so loading a Set never re-applies a preset
 over the saved control values.
 
+The Random button gives new settings to the sections that are on, as the
+original does (device/cmlkrusher_random.js).
+
 Under the Dist, Filter and Comp sections, a jsui draws the distortion curve,
 the filter's frequency response and the compressor curve. Its script,
 device/cmlkrusher_display.js, comes from tools/build_display.py.
@@ -60,6 +63,12 @@ CONTROLS = [
 ]
 
 PRESET_MENU_RECT = [326.0, 7.0, 110.0, 15.0]
+RANDOM_BUTTON_RECT = [350.5, 30.0, 44.0, 15.0]
+
+# Sections whose on/off state the Random button reads, and the controls it
+# sets, in the order of the outlets of device/cmlkrusher_random.js.
+RANDOM_READS = ["dist_on", "filter_on", "comp_on"]
+RANDOM_SETS = ["mech", "tube", "cutoff", "res", "comp", "phat"]
 
 # Displays under each section: view name, presentation rect, controls it
 # follows.
@@ -132,6 +141,31 @@ def add_presets():
             text=values, numinlets=2, numoutlets=1, outlettype=[""])
         connect("obj-preset-sel", index, message, 0)
         connect(message, 0, unpack, 0)
+
+
+def add_random():
+    """Random button -> [js cmlkrusher_random.js] -> the controls of the sections that are on.
+
+    Like a preset, it sets the controls as if turned by hand, and it puts the
+    Preset menu back to its blank entry. The button is not a Live parameter.
+    """
+    add("obj-random-button", "live.text", [690.0, 180.0, 44.0, 15.0],
+        presentation=1, presentation_rect=RANDOM_BUTTON_RECT,
+        numinlets=1, numoutlets=2, outlettype=["", ""],
+        mode=0, text="Random", parameter_enable=0, varname="Random")
+    newobj("obj-random-trigger", "t b b", [690.0, 220.0, 40.0, 22.0], 1, 2, ["bang", "bang"])
+    add("obj-random-menu-reset", "message", [740.0, 250.0, 40.0, 22.0],
+        text="set 0", numinlets=2, numoutlets=1, outlettype=[""])
+    newobj("obj-random", "js cmlkrusher_random.js", [690.0, 280.0, 160.0, 22.0],
+           1, len(RANDOM_SETS), [""] * len(RANDOM_SETS))
+    connect("obj-random-button", 0, "obj-random-trigger", 0)
+    connect("obj-random-trigger", 1, "obj-random-menu-reset", 0)
+    connect("obj-random-menu-reset", 0, "obj-preset-menu", 0)
+    connect("obj-random-trigger", 0, "obj-random", 0)
+    for param in RANDOM_READS:
+        connect(f"obj-prepend-{param}", 0, "obj-random", 0)
+    for outlet, param in enumerate(RANDOM_SETS):
+        connect("obj-random", outlet, f"obj-ui-{param}", 0)
 
 
 def add_displays():
@@ -214,6 +248,7 @@ def main():
         connect("obj-loaded", 0, ui, 0)
 
     add_presets()
+    add_random()
     add_displays()
 
     patch = {

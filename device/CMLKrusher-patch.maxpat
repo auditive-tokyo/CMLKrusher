@@ -1456,6 +1456,95 @@
 			},
 			{
 				"box": {
+					"id": "obj-random-button",
+					"maxclass": "live.text",
+					"patching_rect": [
+						690.0,
+						180.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						350.5,
+						30.0,
+						44.0,
+						15.0
+					],
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"mode": 0,
+					"text": "Random",
+					"parameter_enable": 0,
+					"varname": "Random"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-random-trigger",
+					"maxclass": "newobj",
+					"patching_rect": [
+						690.0,
+						220.0,
+						40.0,
+						22.0
+					],
+					"text": "t b b",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-random-menu-reset",
+					"maxclass": "message",
+					"patching_rect": [
+						740.0,
+						250.0,
+						40.0,
+						22.0
+					],
+					"text": "set 0",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-random",
+					"maxclass": "newobj",
+					"patching_rect": [
+						690.0,
+						280.0,
+						160.0,
+						22.0
+					],
+					"text": "js cmlkrusher_random.js",
+					"numinlets": 1,
+					"numoutlets": 6,
+					"outlettype": [
+						"",
+						"",
+						"",
+						"",
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-display-dist",
 					"maxclass": "jsui",
 					"patching_rect": [
@@ -2784,6 +2873,162 @@
 					],
 					"destination": [
 						"obj-preset-unpack",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-random-button",
+						0
+					],
+					"destination": [
+						"obj-random-trigger",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-random-trigger",
+						1
+					],
+					"destination": [
+						"obj-random-menu-reset",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-random-menu-reset",
+						0
+					],
+					"destination": [
+						"obj-preset-menu",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-random-trigger",
+						0
+					],
+					"destination": [
+						"obj-random",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-dist_on",
+						0
+					],
+					"destination": [
+						"obj-random",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-filter_on",
+						0
+					],
+					"destination": [
+						"obj-random",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-comp_on",
+						0
+					],
+					"destination": [
+						"obj-random",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-random",
+						0
+					],
+					"destination": [
+						"obj-ui-mech",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-random",
+						1
+					],
+					"destination": [
+						"obj-ui-tube",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-random",
+						2
+					],
+					"destination": [
+						"obj-ui-cutoff",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-random",
+						3
+					],
+					"destination": [
+						"obj-ui-res",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-random",
+						4
+					],
+					"destination": [
+						"obj-ui-comp",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-random",
+						5
+					],
+					"destination": [
+						"obj-ui-phat",
 						0
 					]
 				}

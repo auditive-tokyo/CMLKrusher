@@ -29,10 +29,15 @@ DSP は camelcrusher-rebuilt の `src/core/ModernProcessor.cpp`（元のプラ�
   - カーブの式は `dsp/cmlkrusher.genexpr` の関数（`mech_shape`、`tube_shape`、`lowpass_coeffs`、`comp_curve_gain` など）を JavaScript に変換して使う。描画のコードは `ui/display.js` に手で書く。Max 8 の `jsui` で動くよう ES5 で書く（`let`、`const`、アロー関数を使わない）。
   - 確認：`python3 tests/compare_display.py`。表示のカーブを Node で計算し、GenExpr の DSP に一定の入力やサイン波を通した結果と比べる（Node が要る）。
   - DSP の関数を変えたら、`build_gendsp.py` と `build_display.py` の両方を実行する。
-  - `.gendsp` と `.js` は、デバイスと同じ `device/` フォルダから読み込まれる。配る前には、デバイスの「Freeze Device」で両方を `.amxd` に埋め込む。
+  - `.gendsp` と `.js` は、デバイスと同じ `device/` フォルダから読み込まれる。配る前には、デバイスの「Freeze Device」で `.amxd` に埋め込む（`cmlkrusher_random.js` も同じ）。
 - 工場出荷プリセット（元の 20 個）は `presets/factory.json` に置き、デバイスの Preset メニューに入れている。
   - `factory.json` は `python3 tools/import_factory_presets.py` で、camelcrusher-rebuilt の `src/core/DefaultLegacyFactoryBank.cpp` から作る（手で編集しない）。
   - メニューで選ぶと、各つまみとボタンに値を送る（手で回したのと同じ）。メニュー自体は Live から隠している（保存も自動化もしない）。Set を開いたときに、保存したつまみの値をプリセットで上書きしないため。
   - プリセットは元の MasterOn も含む（20 個すべてオン）。
+- Random ボタンは元の `CamelCrusher::randomize` と同じ動きにしている（解析の記録は `camelcrusher-rebuilt/camelcrusher-re/notes.md` の「Random ボタン」）。
+  - オンになっている部だけを変える。Dist：Mech と Tube（平均 0 の正規分布を 0〜1 に切り詰める。標準偏差は 0.6 と 1）。Filter：Cutoff と Res（一様）。Comp：Amount（一様）と Phat（半々）。スイッチ、Master、Volume、Dry/Wet は変えない。
+  - スクリプトは `device/cmlkrusher_random.js`（手で書く。ES5）。プリセットと同じく、つまみとボタンに値を送る。押すと Preset メニューは「—」に戻る。
+  - 確認：`python3 tests/check_random.py`（Node が要る）。
+  - camelcrusher-rebuilt の Randomize は全パラメータを変える別物なので、そちらに合わせない。
 - Master ボタンは元の MasterOn と同じで、オフにすると全部を素通しにする（状態も止まる）。Live のデバイスのオン／オフと働きは同じだが、CamelCrusher の使い勝手に合わせて置いている。
-- レイアウト（プレゼンテーションでの位置と大きさ）は、`build_device_patch.py` の `CONTROLS`、`DISPLAYS`、`PRESET_MENU_RECT` に書く。デバイスの編集画面で手で動かしたら、保存した `.amxd` の中身（JSON）から位置を読んで、ここに書き戻す。書き戻さないと、次に貼り直したとき元に戻る。
+- レイアウト（プレゼンテーションでの位置と大きさ）は、`build_device_patch.py` の `CONTROLS`、`DISPLAYS`、`PRESET_MENU_RECT`、`RANDOM_BUTTON_RECT` に書く。デバイスの編集画面で手で動かしたら、保存した `.amxd` の中身（JSON）から位置を読んで、ここに書き戻す。書き戻さないと、次に貼り直したとき元に戻る。
