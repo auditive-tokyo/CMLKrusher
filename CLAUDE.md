@@ -29,7 +29,7 @@ DSP は camelcrusher-rebuilt の `src/core/ModernProcessor.cpp`（元のプラ�
   - カーブの式は `dsp/cmlkrusher.genexpr` の関数（`mech_shape`、`tube_shape`、`lowpass_coeffs`、`comp_curve_gain` など）を JavaScript に変換して使う。描画のコードは `ui/display.js` に手で書く。Max 8 の `jsui` で動くよう ES5 で書く（`let`、`const`、アロー関数を使わない）。
   - 確認：`python3 tests/compare_display.py`。表示のカーブを Node で計算し、GenExpr の DSP に一定の入力やサイン波を通した結果と比べる（Node が要る）。
   - DSP の関数を変えたら、`build_gendsp.py` と `build_display.py` の両方を実行する。
-  - `.gendsp` と `.js` は、デバイスと同じ `device/` フォルダから読み込まれる。配る前には、デバイスの「Freeze Device」で `.amxd` に埋め込む（`cmlkrusher_random.js` も同じ）。
+  - `.gendsp` と `.js` は、デバイスと同じ `device/` フォルダから読み込まれる。配るものは「Freeze Device」で `.amxd` に埋め込む（`cmlkrusher_random.js` も同じ。下の「リリース」）。
 - 工場出荷プリセット（元の 20 個）は `presets/factory.json` に置き、デバイスの Preset メニューに入れている。
   - `factory.json` は `python3 tools/import_factory_presets.py` で、camelcrusher-rebuilt の `src/core/DefaultLegacyFactoryBank.cpp` から作る（手で編集しない）。
   - メニューで選ぶと、各つまみとボタンに値を送る（手で回したのと同じ）。メニュー自体は Live から隠している（保存も自動化もしない）。Set を開いたときに、保存したつまみの値をプリセットで上書きしないため。
@@ -41,3 +41,9 @@ DSP は camelcrusher-rebuilt の `src/core/ModernProcessor.cpp`（元のプラ�
   - camelcrusher-rebuilt の Randomize は全パラメータを変える別物なので、そちらに合わせない。
 - Master ボタンは元の MasterOn と同じで、オフにすると全部を素通しにする（状態も止まる）。Live のデバイスのオン／オフと働きは同じだが、CamelCrusher の使い勝手に合わせて置いている。
 - レイアウト（プレゼンテーションでの位置と大きさ）は、`build_device_patch.py` の `CONTROLS`、`DISPLAYS`、`PRESET_MENU_RECT`、`RANDOM_BUTTON_RECT` に書く。デバイスの編集画面で手で動かしたら、保存した `.amxd` の中身（JSON）から位置を読んで、ここに書き戻す。書き戻さないと、次に貼り直したとき元に戻る。
+- リリース（配布）：
+  - Freeze したデバイスを `dist/CMLKrusher-<バージョン>.amxd` に置き、コミットする。`dist/` には 1 つだけ置く（新しい版を入れたら古い方は消す）。ファイル名がリリースのバージョンになる。
+  - 作り方：`device/CMLKrusher.amxd` を Live で開き、編集画面で Freeze → Save As で `dist/` に保存する。⌘S で `device/CMLKrusher.amxd` を上書きしない（Freeze した版になり、`.gendsp` や `.js` を作り直しても反映されなくなる）。
+  - 確認：`python3 tools/package_release.py`。中の `.gendsp` と 2 つの `.js` が `device/` のものと同じか、パッチが `device/CMLKrusher.amxd` と同じかを確かめる。違えば、Freeze し直す。
+  - `main` に push すると、`.github/workflows/release.yml` が同じ確認をして、zip（デバイスと README）を GitHub Release（タグ `v<バージョン>`）に上げる。出したことのあるバージョンなら何もしない。
+  - `device/` の `.gendsp`、`.js`、`.amxd` を変えたら、次のリリースの前に Freeze し直す（しないと確認で止まる）。

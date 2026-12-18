@@ -1,0 +1,49 @@
+name: Release
+
+# Publishes the frozen device in dist/ as a GitHub Release. To release, freeze
+# the device, save it as dist/CMLKrusher-<version>.amxd in place of the old one
+# and push to main. The file name gives the version; a version that is already
+# released is skipped.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dist/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Check, pack and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      # Fails if the device was frozen from older sources than those in device/.
+      - name: Check and pack the frozen device
+        id: pack
+        run: |
+          version="$(python3 tools/package_release.py)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.pack.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::warning::v$VERSION is already released. Save the device under a new version in dist/ to release it."
+            exit 0
+          fi
+          gh release create "v$VERSION" "build/release/CMLKrusher-$VERSION.zip" \
+            --title "CMLKrusher $VERSION" \
+            --notes-file build/release/notes.md \
+            --target "$GITHUB_SHA"
