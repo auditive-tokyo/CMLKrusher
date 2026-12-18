@@ -21,10 +21,9 @@ SOURCE = REBUILT / "src" / "core" / "DefaultLegacyFactoryBank.cpp"
 TARGET = ROOT / "presets" / "factory.json"
 
 # Original parameter order (camelcrusher-rebuilt LegacyParameters), mapped to
-# the gen~ Param names. MasterOn (index 9) has no control in CMLKrusher: Live's
-# device on/off does the same thing.
+# the gen~ Param names.
 ORIGINAL_ORDER = ["dist_on", "mech", "tube", "filter_on", "cutoff", "res",
-                  "comp_on", "comp", "phat", None, "drywet", "volume"]
+                  "comp_on", "comp", "phat", "master_on", "drywet", "volume"]
 
 
 def main():

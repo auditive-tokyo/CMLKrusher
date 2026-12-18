@@ -110,6 +110,7 @@ Param comp(0, min=0, max=1);
 Param phat(0, min=0, max=1);
 Param drywet(1, min=0, max=1);
 Param volume(1, min=0, max=1);
+Param master_on(1, min=0, max=1);
 
 // ---------------------------------------------------------------- state
 
@@ -213,161 +214,171 @@ mgaininc = m_gain_inc;
 
 sr = samplerate;
 
-// ---------------------------------------------------------------- slice start
+// ---------------------------------------------------------------- master
 
-if (pos == 0) {
-	kd = dist_on >= 0.5;
-	km = clamp(mech, 0, 1);
-	kt = clamp(tube, 0, 1);
-	kf = filter_on >= 0.5;
-	kc = clamp(cutoff, 0, 1);
-	kr = clamp(res, 0, 1);
-	kco = comp_on >= 0.5;
-	kph = phat >= 0.5;
+// Master off is a full bypass, as in the original: the input passes through
+// untouched and nothing moves, not even the slice position, so all state
+// stays frozen until Master is back on.
+if (master_on >= 0.5) {
+	// ---------------------------------------------------------------- slice start
+
+	if (pos == 0) {
+		kd = dist_on >= 0.5;
+		km = clamp(mech, 0, 1);
+		kt = clamp(tube, 0, 1);
+		kf = filter_on >= 0.5;
+		kc = clamp(cutoff, 0, 1);
+		kr = clamp(res, 0, 1);
+		kco = comp_on >= 0.5;
+		kph = phat >= 0.5;
+
+		if (kf) {
+			if (finit == 0) {
+				fcut = kc;
+				fres = kr;
+				finit = 1;
+				b0, b1, a1, a2 = lowpass_coeffs(fcut, fres, sr);
+			} else if (kr != fres) {
+				// Resonance switches at once; the cutoff keeps its position.
+				fres = kr;
+				b0, b1, a1, a2 = lowpass_coeffs(fcut, fres, sr);
+			}
+			fgliding = kc != fcut;
+			fglide = (kc - fcut) / 64;
+		}
+
+		if (kco) {
+			// The input gain comes from the previous slice's amount.
+			cig = 1 / (1 - capplied);
+			capplied = min(clamp(comp, 0, 1), 0.99);
+		}
+
+		target_mix = clamp(drywet, 0, 1);
+		target_gain = pow(clamp(volume, 0, 1), 2.737);
+		if (minit == 0) {
+			mlastmix = target_mix;
+			mlastgain = target_gain;
+			minit = 1;
+		}
+		mmix = mlastmix;
+		mgain = mlastgain;
+		mmixinc = (target_mix - mlastmix) / 64;
+		mgaininc = (target_gain - mlastgain) / 64;
+		mlastmix = target_mix;
+		mlastgain = target_gain;
+	}
+
+	// ---------------------------------------------------------------- process
+
+	dl = in1;
+	dr = in2;
+	l = dl;
+	r = dr;
+
+	if (kd && km > 0) {
+		l = mech_shape(l, km);
+		r = mech_shape(r, km);
+	}
 
 	if (kf) {
-		if (finit == 0) {
-			fcut = kc;
-			fres = kr;
-			finit = 1;
-			b0, b1, a1, a2 = lowpass_coeffs(fcut, fres, sr);
-		} else if (kr != fres) {
-			// Resonance switches at once; the cutoff keeps its position.
-			fres = kr;
+		yl = b0 * l + b1 * lx1 + b0 * lx2 - a1 * ly1 - a2 * ly2;
+		lx2 = lx1;
+		lx1 = l;
+		ly2 = ly1;
+		ly1 = fixdenorm(yl);
+
+		yr = b0 * r + b1 * rx1 + b0 * rx2 - a1 * ry1 - a2 * ry2;
+		rx2 = rx1;
+		rx1 = r;
+		ry2 = ry1;
+		ry1 = fixdenorm(yr);
+
+		l = yl;
+		r = yr;
+
+		// The cutoff moves on every 16 frames, so the first 16 use the old value.
+		if (fgliding && (pos == 15 || pos == 31 || pos == 47 || pos == 63)) {
+			fcut = fcut + fglide * 16;
 			b0, b1, a1, a2 = lowpass_coeffs(fcut, fres, sr);
 		}
-		fgliding = kc != fcut;
-		fglide = (kc - fcut) / 64;
+
+		if (pos == 63) {
+			if (fgliding) {
+				fcut = kc;
+				fgliding = 0;
+			}
+			// Drop the feedback history when it has run away.
+			if (abs(ly1) > 1000 || abs(ly2) > 1000) {
+				ly1 = 0;
+				ly2 = 0;
+			}
+			if (abs(ry1) > 1000 || abs(ry2) > 1000) {
+				ry1 = 0;
+				ry2 = 0;
+			}
+		}
+
+		// Safety limiter: only acts when the resonance pushes the output past 1,
+		// then recovers over 7.5 s.
+		peak = max(abs(l), abs(r));
+		lenv = slew(lenv, peak, 1 / (0.0075 * sr), 1 / (0.05 * sr));
+		if (lenv > 1) {
+			needed = 1 / lenv;
+			if (needed < lgain) {
+				lgain = needed;
+				lrec = (1 - needed) / (7.5 * sr);
+			}
+		}
+		if (lgain < 1) {
+			l = l * lgain;
+			r = r * lgain;
+			lgain = min(lgain + lrec, 1);
+		}
+	}
+
+	if (kd && kt > 0) {
+		l = tube_shape(l, kt);
+		r = tube_shape(r, kt);
 	}
 
 	if (kco) {
-		// The input gain comes from the previous slice's amount.
-		cig = 1 / (1 - capplied);
-		capplied = min(clamp(comp, 0, 1), 0.99);
-	}
-
-	target_mix = clamp(drywet, 0, 1);
-	target_gain = pow(clamp(volume, 0, 1), 2.737);
-	if (minit == 0) {
-		mlastmix = target_mix;
-		mlastgain = target_gain;
-		minit = 1;
-	}
-	mmix = mlastmix;
-	mgain = mlastgain;
-	mmixinc = (target_mix - mlastmix) / 64;
-	mgaininc = (target_gain - mlastgain) / 64;
-	mlastmix = target_mix;
-	mlastgain = target_gain;
-}
-
-// ---------------------------------------------------------------- process
-
-dl = in1;
-dr = in2;
-l = dl;
-r = dr;
-
-if (kd && km > 0) {
-	l = mech_shape(l, km);
-	r = mech_shape(r, km);
-}
-
-if (kf) {
-	yl = b0 * l + b1 * lx1 + b0 * lx2 - a1 * ly1 - a2 * ly2;
-	lx2 = lx1;
-	lx1 = l;
-	ly2 = ly1;
-	ly1 = fixdenorm(yl);
-
-	yr = b0 * r + b1 * rx1 + b0 * rx2 - a1 * ry1 - a2 * ry2;
-	rx2 = rx1;
-	rx1 = r;
-	ry2 = ry1;
-	ry1 = fixdenorm(yr);
-
-	l = yl;
-	r = yr;
-
-	// The cutoff moves on every 16 frames, so the first 16 use the old value.
-	if (fgliding && (pos == 15 || pos == 31 || pos == 47 || pos == 63)) {
-		fcut = fcut + fglide * 16;
-		b0, b1, a1, a2 = lowpass_coeffs(fcut, fres, sr);
-	}
-
-	if (pos == 63) {
-		if (fgliding) {
-			fcut = kc;
-			fgliding = 0;
+		level = max(abs(l), abs(r));
+		// Without Phat the detector follows a 30 ms / 80 ms envelope; with Phat
+		// it reacts to every frame.
+		if (kph == 0) {
+			cenv = slew(cenv, level, 1 / (0.03 * sr), 1 / (0.08 * sr));
+			level = cenv;
 		}
-		// Drop the feedback history when it has run away.
-		if (abs(ly1) > 1000 || abs(ly2) > 1000) {
-			ly1 = 0;
-			ly2 = 0;
+		l = l * cig;
+		r = r * cig;
+		level = level * cig;
+		if (level > 0.31) {
+			target = comp_curve_gain(level, cig);
+			if (target < cgain) {
+				// Immediate attack, then a straight climb back to 1 in 0.25 ms.
+				cgain = target;
+				crec = (1 - target) / (0.00025 * sr);
+			}
 		}
-		if (abs(ry1) > 1000 || abs(ry2) > 1000) {
-			ry1 = 0;
-			ry2 = 0;
+		if (cgain < 1) {
+			l = l * cgain;
+			r = r * cgain;
+			cgain = min(cgain + crec, 1);
 		}
 	}
 
-	// Safety limiter: only acts when the resonance pushes the output past 1,
-	// then recovers over 7.5 s.
-	peak = max(abs(l), abs(r));
-	lenv = slew(lenv, peak, 1 / (0.0075 * sr), 1 / (0.05 * sr));
-	if (lenv > 1) {
-		needed = 1 / lenv;
-		if (needed < lgain) {
-			lgain = needed;
-			lrec = (1 - needed) / (7.5 * sr);
-		}
-	}
-	if (lgain < 1) {
-		l = l * lgain;
-		r = r * lgain;
-		lgain = min(lgain + lrec, 1);
-	}
-}
+	out1 = clamp((dl + (l - dl) * mmix) * mgain, -0.9999, 0.9999);
+	out2 = clamp((dr + (r - dr) * mmix) * mgain, -0.9999, 0.9999);
+	mmix = mmix + mmixinc;
+	mgain = mgain + mgaininc;
 
-if (kd && kt > 0) {
-	l = tube_shape(l, kt);
-	r = tube_shape(r, kt);
-}
-
-if (kco) {
-	level = max(abs(l), abs(r));
-	// Without Phat the detector follows a 30 ms / 80 ms envelope; with Phat
-	// it reacts to every frame.
-	if (kph == 0) {
-		cenv = slew(cenv, level, 1 / (0.03 * sr), 1 / (0.08 * sr));
-		level = cenv;
+	pos = pos + 1;
+	if (pos >= 64) {
+		pos = 0;
 	}
-	l = l * cig;
-	r = r * cig;
-	level = level * cig;
-	if (level > 0.31) {
-		target = comp_curve_gain(level, cig);
-		if (target < cgain) {
-			// Immediate attack, then a straight climb back to 1 in 0.25 ms.
-			cgain = target;
-			crec = (1 - target) / (0.00025 * sr);
-		}
-	}
-	if (cgain < 1) {
-		l = l * cgain;
-		r = r * cgain;
-		cgain = min(cgain + crec, 1);
-	}
-}
-
-out1 = clamp((dl + (l - dl) * mmix) * mgain, -0.9999, 0.9999);
-out2 = clamp((dr + (r - dr) * mmix) * mgain, -0.9999, 0.9999);
-mmix = mmix + mmixinc;
-mgain = mgain + mgaininc;
-
-pos = pos + 1;
-if (pos >= 64) {
-	pos = 0;
+} else {
+	out1 = in1;
+	out2 = in2;
 }
 
 // ---------------------------------------------------------------- store

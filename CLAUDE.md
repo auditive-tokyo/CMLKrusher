@@ -25,7 +25,14 @@ DSP は camelcrusher-rebuilt の `src/core/ModernProcessor.cpp`（元のプラ�
   - Max の編集画面で開いて全部コピーし、`device/CMLKrusher.amxd` の中身と入れ替えて保存する。`.amxd` は独自のバイナリ形式なので、直接は作らない。
   - Live に見せるのはプレゼンテーション表示（つまみとボタンだけ）。貼り付けではパッチャーの設定は移らないので、デバイスの Patcher Inspector で「Open in Presentation」を一度オンにしておく。
   - コピーも、デバイス側での削除と貼り付けも、パッチ表示（編集画面、⌥⌘E で切り替え）で行う。プレゼンテーション表示で ⌘A を押すと、つまみとボタンしか選ばれない。配線や `gen~` が抜け落ちるか、削除しきれずに残る。maxpat をパッチ表示で開くようにしているのはこのため。
+- 表示（Dist と Comp のカーブ、フィルタの周波数特性）は `jsui` で描く。スクリプトは `python3 tools/build_display.py` で `device/cmlkrusher_display.js` に書き出す（直接編集しない）。
+  - カーブの式は `dsp/cmlkrusher.genexpr` の関数（`mech_shape`、`tube_shape`、`lowpass_coeffs`、`comp_curve_gain` など）を JavaScript に変換して使う。描画のコードは `ui/display.js` に手で書く。Max 8 の `jsui` で動くよう ES5 で書く（`let`、`const`、アロー関数を使わない）。
+  - 確認：`python3 tests/compare_display.py`。表示のカーブを Node で計算し、GenExpr の DSP に一定の入力やサイン波を通した結果と比べる（Node が要る）。
+  - DSP の関数を変えたら、`build_gendsp.py` と `build_display.py` の両方を実行する。
+  - `.gendsp` と `.js` は、デバイスと同じ `device/` フォルダから読み込まれる。配る前には、デバイスの「Freeze Device」で両方を `.amxd` に埋め込む。
 - 工場出荷プリセット（元の 20 個）は `presets/factory.json` に置き、デバイスの Preset メニューに入れている。
   - `factory.json` は `python3 tools/import_factory_presets.py` で、camelcrusher-rebuilt の `src/core/DefaultLegacyFactoryBank.cpp` から作る（手で編集しない）。
   - メニューで選ぶと、各つまみとボタンに値を送る（手で回したのと同じ）。メニュー自体は Live から隠している（保存も自動化もしない）。Set を開いたときに、保存したつまみの値をプリセットで上書きしないため。
-  - 元の MasterOn はつまみがないので使わない（Live のデバイスのオン／オフで代わりになる）。
+  - プリセットは元の MasterOn も含む（20 個すべてオン）。
+- Master ボタンは元の MasterOn と同じで、オフにすると全部を素通しにする（状態も止まる）。Live のデバイスのオン／オフと働きは同じだが、CamelCrusher の使い勝手に合わせて置いている。
+- レイアウト（プレゼンテーションでの位置と大きさ）は、`build_device_patch.py` の `CONTROLS`、`DISPLAYS`、`PRESET_MENU_RECT` に書く。デバイスの編集画面で手で動かしたら、保存した `.amxd` の中身（JSON）から位置を読んで、ここに書き戻す。書き戻さないと、次に貼り直したとき元に戻る。

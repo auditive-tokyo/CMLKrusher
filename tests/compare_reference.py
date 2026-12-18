@@ -66,6 +66,12 @@ SCENARIOS = {
                         "comp_on": 1, "comp": 0.5, "drywet": 0.7, "volume": 0.8}),
                    (64 * 40, {"drywet": 0.3, "volume": 0.5, "cutoff": 0.3}),
                    (64 * 80, {"dist_on": 0, "comp_on": 0})],
+    # Master off bypasses everything and freezes the state mid-glide; back on,
+    # processing resumes from where it stopped.
+    "master bypass": [(0, {"mech": 0.6, "filter_on": 1, "cutoff": 0.3, "res": 0.7,
+                           "comp_on": 1, "comp": 0.6, "drywet": 0.8, "volume": 0.9}),
+                      (64 * 30, {"cutoff": 0.8}), (64 * 31, {"master_on": 0}),
+                      (64 * 60, {"master_on": 1}), (64 * 90, {"comp": 0.2})],
 }
 
 

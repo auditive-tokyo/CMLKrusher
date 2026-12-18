@@ -11,6 +11,7 @@
       "comp_on": 1.0,
       "comp": 0.905,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.78
     }
@@ -27,6 +28,7 @@
       "comp_on": 1.0,
       "comp": 0.815,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 0.0,
       "volume": 0.655
     }
@@ -43,6 +45,7 @@
       "comp_on": 1.0,
       "comp": 0.815,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.605
     }
@@ -59,6 +62,7 @@
       "comp_on": 1.0,
       "comp": 0.71,
       "phat": 0.0,
+      "master_on": 1.0,
       "drywet": 0.615,
       "volume": 0.84
     }
@@ -75,6 +79,7 @@
       "comp_on": 1.0,
       "comp": 0.815,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.645
     }
@@ -91,6 +96,7 @@
       "comp_on": 1.0,
       "comp": 1.0,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.64
     }
@@ -107,6 +113,7 @@
       "comp_on": 1.0,
       "comp": 0.725,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.775
     }
@@ -123,6 +130,7 @@
       "comp_on": 1.0,
       "comp": 0.91,
       "phat": 0.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.7
     }
@@ -139,6 +147,7 @@
       "comp_on": 0.0,
       "comp": 0.0,
       "phat": 0.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 1.0
     }
@@ -155,6 +164,7 @@
       "comp_on": 1.0,
       "comp": 0.91,
       "phat": 0.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.615
     }
@@ -171,6 +181,7 @@
       "comp_on": 1.0,
       "comp": 0.91,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.6
     }
@@ -187,6 +198,7 @@
       "comp_on": 1.0,
       "comp": 0.67,
       "phat": 0.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.665
     }
@@ -203,6 +215,7 @@
       "comp_on": 1.0,
       "comp": 0.91,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.595
     }
@@ -219,6 +232,7 @@
       "comp_on": 1.0,
       "comp": 0.91,
       "phat": 0.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.65
     }
@@ -235,6 +249,7 @@
       "comp_on": 1.0,
       "comp": 0.78,
       "phat": 0.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.76
     }
@@ -251,6 +266,7 @@
       "comp_on": 0.0,
       "comp": 0.91,
       "phat": 0.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.7
     }
@@ -267,6 +283,7 @@
       "comp_on": 1.0,
       "comp": 0.4328,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 0.27,
       "volume": 1.0
     }
@@ -283,6 +300,7 @@
       "comp_on": 1.0,
       "comp": 0.1,
       "phat": 0.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 1.0
     }
@@ -299,6 +317,7 @@
       "comp_on": 1.0,
       "comp": 0.39,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 0.685,
       "volume": 0.645
     }
@@ -315,6 +334,7 @@
       "comp_on": 1.0,
       "comp": 1.0,
       "phat": 1.0,
+      "master_on": 1.0,
       "drywet": 1.0,
       "volume": 0.555
     }

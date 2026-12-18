@@ -19,6 +19,10 @@ one sets every control, as if turned by hand. The menu itself is hidden from
 Live (not stored, not automatable), so loading a Set never re-applies a preset
 over the saved control values.
 
+Under the Dist, Filter and Comp sections, a jsui draws the distortion curve,
+the filter's frequency response and the compressor curve. Its script,
+device/cmlkrusher_display.js, comes from tools/build_display.py.
+
   python3 tools/build_device_patch.py
 """
 
@@ -35,20 +39,34 @@ PARAMETER_HIDDEN = 2
 
 UNIT_PERCENT = 5
 
-# name shown in Live, gen Param, x position, initial value (0..100 for dials,
-# 0/1 for switches), kind
+# The layout (presentation rects) follows the one arranged by hand in the
+# device editor. After moving things there, copy the rects back here.
+
+# name shown in Live, gen Param, presentation rect, initial value (0..100 for
+# dials, 0/1 for switches), kind
 CONTROLS = [
-    ("Dist", "dist_on", 10, 1, "switch"),
-    ("Mech", "mech", 10, 0, "dial"),
-    ("Tube", "tube", 60, 0, "dial"),
-    ("Filter", "filter_on", 125, 0, "switch"),
-    ("Cutoff", "cutoff", 125, 100, "dial"),
-    ("Res", "res", 175, 0, "dial"),
-    ("Comp", "comp_on", 240, 0, "switch"),
-    ("Amount", "comp", 240, 0, "dial"),
-    ("Phat", "phat", 290, 0, "switch"),
-    ("Dry/Wet", "drywet", 355, 100, "dial"),
-    ("Volume", "volume", 405, 100, "dial"),
+    ("Dist", "dist_on", [33.0, 7.0, 44.0, 15.0], 1, "switch"),
+    ("Mech", "mech", [8.0, 30.0, 44.0, 48.0], 0, "dial"),
+    ("Tube", "tube", [58.0, 30.0, 44.0, 48.0], 0, "dial"),
+    ("Filter", "filter_on", [140.0, 7.0, 44.0, 15.0], 0, "switch"),
+    ("Cutoff", "cutoff", [115.0, 30.0, 44.0, 48.0], 100, "dial"),
+    ("Res", "res", [165.0, 30.0, 44.0, 48.0], 0, "dial"),
+    ("Comp", "comp_on", [246.0, 7.0, 44.0, 15.0], 0, "switch"),
+    ("Amount", "comp", [221.0, 30.0, 44.0, 48.0], 0, "dial"),
+    ("Phat", "phat", [271.0, 46.5, 44.0, 15.0], 0, "switch"),
+    ("Master", "master_on", [350.5, 82.0, 44.0, 15.0], 1, "switch"),
+    ("Volume", "volume", [326.0, 101.0, 44.0, 48.0], 100, "dial"),
+    ("Dry/Wet", "drywet", [375.0, 101.0, 44.0, 48.0], 100, "dial"),
+]
+
+PRESET_MENU_RECT = [326.0, 7.0, 110.0, 15.0]
+
+# Displays under each section: view name, presentation rect, controls it
+# follows.
+DISPLAYS = [
+    ("dist", [8.0, 87.0, 94.0, 76.0], ["dist_on", "mech", "tube"]),
+    ("filter", [115.0, 87.0, 94.0, 76.0], ["filter_on", "cutoff", "res"]),
+    ("comp", [221.0, 87.0, 94.0, 76.0], ["comp_on", "comp"]),
 ]
 
 boxes = []
@@ -81,9 +99,8 @@ def add_presets():
     presets = json.loads(PRESETS.read_text())
     names = [NO_PRESET] + [preset["name"] for preset in presets]
 
-    rect = [470.0, 6.0, 110.0, 15.0]
-    add("obj-preset-menu", "live.menu", rect,
-        presentation=1, presentation_rect=rect,
+    add("obj-preset-menu", "live.menu", [470.0, 6.0, 110.0, 15.0],
+        presentation=1, presentation_rect=PRESET_MENU_RECT,
         numinlets=1, numoutlets=3, outlettype=["", "", "float"],
         parameter_enable=1, varname="Preset", items=names,
         saved_attribute_attributes={"valueof": {
@@ -117,6 +134,27 @@ def add_presets():
         connect(message, 0, unpack, 0)
 
 
+def add_displays():
+    """One jsui per section, fed the same messages as gen~ (see ui/display.js)."""
+    for index, (view, rect, params) in enumerate(DISPLAYS):
+        display = f"obj-display-{view}"
+        add(display, "jsui", [30.0 + index * 110.0, 580.0, 94.0, 76.0],
+            presentation=1, presentation_rect=rect,
+            filename="cmlkrusher_display.js", jsarguments=[view],
+            border=0, ignoreclick=1, parameter_enable=0,
+            numinlets=1, numoutlets=1, outlettype=[""])
+        for param in params:
+            connect(f"obj-prepend-{param}", 0, display, 0)
+
+    # The filter display needs the sample rate.
+    newobj("obj-dspstate", "dspstate~", [580.0, 220.0, 70.0, 22.0], 1, 4,
+           ["int", "float", "int", "int"])
+    newobj("obj-prepend-sr", "prepend sr", [580.0, 260.0, 70.0, 22.0], 1, 1, [""])
+    connect("obj-loaded", 0, "obj-dspstate", 0)
+    connect("obj-dspstate", 1, "obj-prepend-sr", 0)
+    connect("obj-prepend-sr", 0, "obj-display-filter", 0)
+
+
 def main():
     # Audio path, below the device's vertical limit.
     newobj("obj-plugin", "plugin~", [30.0, 420.0, 60.0, 22.0], 2, 2, ["signal", "signal"])
@@ -130,10 +168,9 @@ def main():
     # Sends every control's value to gen~ once the device has loaded.
     newobj("obj-loaded", "live.thisdevice", [460.0, 220.0, 90.0, 22.0], 1, 3, ["bang", "int", "int"])
 
-    for index, (name, param, x, initial, kind) in enumerate(CONTROLS):
+    for index, (name, param, rect, initial, kind) in enumerate(CONTROLS):
         ui = f"obj-ui-{param}"
         if kind == "dial":
-            rect = [float(x), 26.0, 44.0, 48.0]
             add(ui, "live.dial", rect,
                 presentation=1, presentation_rect=rect,
                 numinlets=1, numoutlets=2, outlettype=["", "float"],
@@ -149,9 +186,6 @@ def main():
                     "parameter_initial": [float(initial)],
                 }})
         else:
-            # Switches sit above their section's first dial, except Phat,
-            # which sits beside the compressor amount.
-            rect = [float(x), 6.0, 44.0, 15.0] if param != "phat" else [float(x), 44.0, 44.0, 15.0]
             add(ui, "live.text", rect,
                 presentation=1, presentation_rect=rect,
                 numinlets=1, numoutlets=2, outlettype=["", ""],
@@ -180,6 +214,7 @@ def main():
         connect("obj-loaded", 0, ui, 0)
 
     add_presets()
+    add_displays()
 
     patch = {
         "patcher": {

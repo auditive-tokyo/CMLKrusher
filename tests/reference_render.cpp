@@ -39,6 +39,7 @@ void setParam(ModernPluginState& state, const std::string& name, float value) {
   else if (name == "phat") s.compress_mode = value;
   else if (name == "drywet") s.master_mix = value;
   else if (name == "volume") s.master_volume = value;
+  else if (name == "master_on") s.master_on = value;
   else {
     std::cerr << "unknown parameter " << name << "\n";
     std::exit(2);

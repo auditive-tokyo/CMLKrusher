@@ -95,15 +95,15 @@
 					"id": "obj-ui-dist_on",
 					"maxclass": "live.text",
 					"patching_rect": [
-						10.0,
-						6.0,
+						33.0,
+						7.0,
 						44.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
-						6.0,
+						33.0,
+						7.0,
 						44.0,
 						15.0
 					],
@@ -158,15 +158,15 @@
 					"id": "obj-ui-mech",
 					"maxclass": "live.dial",
 					"patching_rect": [
-						10.0,
-						26.0,
+						8.0,
+						30.0,
 						44.0,
 						48.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
-						26.0,
+						8.0,
+						30.0,
 						44.0,
 						48.0
 					],
@@ -235,15 +235,15 @@
 					"id": "obj-ui-tube",
 					"maxclass": "live.dial",
 					"patching_rect": [
-						60.0,
-						26.0,
+						58.0,
+						30.0,
 						44.0,
 						48.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						60.0,
-						26.0,
+						58.0,
+						30.0,
 						44.0,
 						48.0
 					],
@@ -312,15 +312,15 @@
 					"id": "obj-ui-filter_on",
 					"maxclass": "live.text",
 					"patching_rect": [
-						125.0,
-						6.0,
+						140.0,
+						7.0,
 						44.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						125.0,
-						6.0,
+						140.0,
+						7.0,
 						44.0,
 						15.0
 					],
@@ -375,15 +375,15 @@
 					"id": "obj-ui-cutoff",
 					"maxclass": "live.dial",
 					"patching_rect": [
-						125.0,
-						26.0,
+						115.0,
+						30.0,
 						44.0,
 						48.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						125.0,
-						26.0,
+						115.0,
+						30.0,
 						44.0,
 						48.0
 					],
@@ -452,15 +452,15 @@
 					"id": "obj-ui-res",
 					"maxclass": "live.dial",
 					"patching_rect": [
-						175.0,
-						26.0,
+						165.0,
+						30.0,
 						44.0,
 						48.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						175.0,
-						26.0,
+						165.0,
+						30.0,
 						44.0,
 						48.0
 					],
@@ -529,15 +529,15 @@
 					"id": "obj-ui-comp_on",
 					"maxclass": "live.text",
 					"patching_rect": [
-						240.0,
-						6.0,
+						246.0,
+						7.0,
 						44.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						240.0,
-						6.0,
+						246.0,
+						7.0,
 						44.0,
 						15.0
 					],
@@ -592,15 +592,15 @@
 					"id": "obj-ui-comp",
 					"maxclass": "live.dial",
 					"patching_rect": [
-						240.0,
-						26.0,
+						221.0,
+						30.0,
 						44.0,
 						48.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						240.0,
-						26.0,
+						221.0,
+						30.0,
 						44.0,
 						48.0
 					],
@@ -669,15 +669,15 @@
 					"id": "obj-ui-phat",
 					"maxclass": "live.text",
 					"patching_rect": [
-						290.0,
-						44.0,
+						271.0,
+						46.5,
 						44.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						290.0,
-						44.0,
+						271.0,
+						46.5,
 						44.0,
 						15.0
 					],
@@ -729,40 +729,44 @@
 			},
 			{
 				"box": {
-					"id": "obj-ui-drywet",
-					"maxclass": "live.dial",
+					"id": "obj-ui-master_on",
+					"maxclass": "live.text",
 					"patching_rect": [
-						355.0,
-						26.0,
+						350.5,
+						82.0,
 						44.0,
-						48.0
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						355.0,
-						26.0,
+						350.5,
+						82.0,
 						44.0,
-						48.0
+						15.0
 					],
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"float"
+						""
 					],
 					"parameter_enable": 1,
-					"varname": "Dry/Wet",
+					"varname": "Master",
+					"text": "Master",
+					"texton": "Master",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Dry/Wet",
-							"parameter_shortname": "Dry/Wet",
-							"parameter_type": 0,
-							"parameter_mmin": 0.0,
-							"parameter_mmax": 100.0,
-							"parameter_unitstyle": 5,
+							"parameter_longname": "Master",
+							"parameter_shortname": "Master",
+							"parameter_type": 2,
+							"parameter_enum": [
+								"off",
+								"on"
+							],
+							"parameter_mmax": 1,
 							"parameter_initial_enable": 1,
 							"parameter_initial": [
-								100.0
+								1.0
 							]
 						}
 					}
@@ -770,25 +774,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-scale-drywet",
-					"maxclass": "newobj",
-					"patching_rect": [
-						1020.0,
-						300.0,
-						45.0,
-						22.0
-					],
-					"text": "/ 100.",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						"float"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-prepend-drywet",
+					"id": "obj-prepend-master_on",
 					"maxclass": "newobj",
 					"patching_rect": [
 						1020.0,
@@ -796,7 +782,7 @@
 						100.0,
 						22.0
 					],
-					"text": "prepend drywet",
+					"text": "prepend master_on",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -809,15 +795,15 @@
 					"id": "obj-ui-volume",
 					"maxclass": "live.dial",
 					"patching_rect": [
-						405.0,
-						26.0,
+						326.0,
+						101.0,
 						44.0,
 						48.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						405.0,
-						26.0,
+						326.0,
+						101.0,
 						44.0,
 						48.0
 					],
@@ -883,6 +869,83 @@
 			},
 			{
 				"box": {
+					"id": "obj-ui-drywet",
+					"maxclass": "live.dial",
+					"patching_rect": [
+						375.0,
+						101.0,
+						44.0,
+						48.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						375.0,
+						101.0,
+						44.0,
+						48.0
+					],
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"varname": "Dry/Wet",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Dry/Wet",
+							"parameter_shortname": "Dry/Wet",
+							"parameter_type": 0,
+							"parameter_mmin": 0.0,
+							"parameter_mmax": 100.0,
+							"parameter_unitstyle": 5,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								100.0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-scale-drywet",
+					"maxclass": "newobj",
+					"patching_rect": [
+						1240.0,
+						300.0,
+						45.0,
+						22.0
+					],
+					"text": "/ 100.",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						"float"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-prepend-drywet",
+					"maxclass": "newobj",
+					"patching_rect": [
+						1240.0,
+						340.0,
+						100.0,
+						22.0
+					],
+					"text": "prepend drywet",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-preset-menu",
 					"maxclass": "live.menu",
 					"patching_rect": [
@@ -893,8 +956,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						470.0,
-						6.0,
+						326.0,
+						7.0,
 						110.0,
 						15.0
 					],
@@ -1012,9 +1075,9 @@
 						400.0,
 						22.0
 					],
-					"text": "unpack 0 0. 0. 0 0. 0. 0 0. 0 0. 0.",
+					"text": "unpack 0 0. 0. 0 0. 0. 0 0. 0 0 0. 0.",
 					"numinlets": 1,
-					"numoutlets": 11,
+					"numoutlets": 12,
 					"outlettype": [
 						"int",
 						"float",
@@ -1024,6 +1087,7 @@
 						"float",
 						"int",
 						"float",
+						"int",
 						"int",
 						"float",
 						"float"
@@ -1040,7 +1104,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 0 34 0 35 5 1 90.5 1 100 78",
+					"text": "1 0 34 0 35 5 1 90.5 1 1 78 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1058,7 +1122,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 28 100 1 100 47.5 1 81.5 1 0 65.5",
+					"text": "1 28 100 1 100 47.5 1 81.5 1 1 65.5 0",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1076,7 +1140,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 100 100 1 44.5 72.5 1 81.5 1 100 60.5",
+					"text": "1 100 100 1 44.5 72.5 1 81.5 1 1 60.5 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1094,7 +1158,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 5 7.5 1 100 0 1 71 0 61.5 84",
+					"text": "1 5 7.5 1 100 0 1 71 0 1 84 61.5",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1112,7 +1176,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 28 100 1 100 5 1 81.5 1 100 64.5",
+					"text": "1 28 100 1 100 5 1 81.5 1 1 64.5 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1130,7 +1194,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 100 100 1 100 100 1 100 1 100 64",
+					"text": "1 100 100 1 100 100 1 100 1 1 64 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1148,7 +1212,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 2 62.5 1 17 12.5 1 72.5 1 100 77.5",
+					"text": "1 2 62.5 1 17 12.5 1 72.5 1 1 77.5 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1166,7 +1230,7 @@
 						300.0,
 						22.0
 					],
-					"text": "0 2 0 1 82.5 100 1 91 0 100 70",
+					"text": "0 2 0 1 82.5 100 1 91 0 1 70 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1184,7 +1248,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 0 37 1 100 19 0 0 0 100 100",
+					"text": "1 0 37 1 100 19 0 0 0 1 100 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1202,7 +1266,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 89.5 0 1 94.5 17 1 91 0 100 61.5",
+					"text": "1 89.5 0 1 94.5 17 1 91 0 1 61.5 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1220,7 +1284,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 80 94 1 58 100 1 91 1 100 60",
+					"text": "1 80 94 1 58 100 1 91 1 1 60 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1238,7 +1302,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 18 98.5 0 100 17.5 1 67 0 100 66.5",
+					"text": "1 18 98.5 0 100 17.5 1 67 0 1 66.5 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1256,7 +1320,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 100 100 1 69 100 1 91 1 100 59.5",
+					"text": "1 100 100 1 69 100 1 91 1 1 59.5 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1274,7 +1338,7 @@
 						300.0,
 						22.0
 					],
-					"text": "0 2 0 1 76.5 93.5 1 91 0 100 65",
+					"text": "0 2 0 1 76.5 93.5 1 91 0 1 65 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1292,7 +1356,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 0 20 0 50 0 1 78 0 100 76",
+					"text": "1 0 20 0 50 0 1 78 0 1 76 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1310,7 +1374,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 44 58 1 61.5 93.5 0 91 0 100 70",
+					"text": "1 44 58 1 61.5 93.5 0 91 0 1 70 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1328,7 +1392,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 20.5 76 1 43 38 1 43.28 1 27 100",
+					"text": "1 20.5 76 1 43 38 1 43.28 1 1 100 27",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1346,7 +1410,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 0 10.5 1 100 9.5 1 10 0 100 100",
+					"text": "1 0 10.5 1 100 9.5 1 10 0 1 100 100",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1364,7 +1428,7 @@
 						300.0,
 						22.0
 					],
-					"text": "1 94 96.5 1 71 34.5 1 39 1 68.5 64.5",
+					"text": "1 94 96.5 1 71 34.5 1 39 1 1 64.5 68.5",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1382,8 +1446,140 @@
 						300.0,
 						22.0
 					],
-					"text": "1 100 100 1 69.5 100 1 100 1 100 55.5",
+					"text": "1 100 100 1 69.5 100 1 100 1 1 55.5 100",
 					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-display-dist",
+					"maxclass": "jsui",
+					"patching_rect": [
+						30.0,
+						580.0,
+						94.0,
+						76.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						8.0,
+						87.0,
+						94.0,
+						76.0
+					],
+					"filename": "cmlkrusher_display.js",
+					"jsarguments": [
+						"dist"
+					],
+					"border": 0,
+					"ignoreclick": 1,
+					"parameter_enable": 0,
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-display-filter",
+					"maxclass": "jsui",
+					"patching_rect": [
+						140.0,
+						580.0,
+						94.0,
+						76.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						87.0,
+						94.0,
+						76.0
+					],
+					"filename": "cmlkrusher_display.js",
+					"jsarguments": [
+						"filter"
+					],
+					"border": 0,
+					"ignoreclick": 1,
+					"parameter_enable": 0,
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-display-comp",
+					"maxclass": "jsui",
+					"patching_rect": [
+						250.0,
+						580.0,
+						94.0,
+						76.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						221.0,
+						87.0,
+						94.0,
+						76.0
+					],
+					"filename": "cmlkrusher_display.js",
+					"jsarguments": [
+						"comp"
+					],
+					"border": 0,
+					"ignoreclick": 1,
+					"parameter_enable": 0,
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-dspstate",
+					"maxclass": "newobj",
+					"patching_rect": [
+						580.0,
+						220.0,
+						70.0,
+						22.0
+					],
+					"text": "dspstate~",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"int",
+						"float",
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-prepend-sr",
+					"maxclass": "newobj",
+					"patching_rect": [
+						580.0,
+						260.0,
+						70.0,
+						22.0
+					],
+					"text": "prepend sr",
+					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
 						""
@@ -1827,11 +2023,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-ui-drywet",
+						"obj-ui-master_on",
 						0
 					],
 					"destination": [
-						"obj-scale-drywet",
+						"obj-prepend-master_on",
 						0
 					]
 				}
@@ -1839,19 +2035,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-scale-drywet",
-						0
-					],
-					"destination": [
-						"obj-prepend-drywet",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-prepend-drywet",
+						"obj-prepend-master_on",
 						0
 					],
 					"destination": [
@@ -1867,7 +2051,7 @@
 						0
 					],
 					"destination": [
-						"obj-ui-drywet",
+						"obj-ui-master_on",
 						0
 					]
 				}
@@ -1916,6 +2100,54 @@
 					],
 					"destination": [
 						"obj-ui-volume",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-ui-drywet",
+						0
+					],
+					"destination": [
+						"obj-scale-drywet",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-scale-drywet",
+						0
+					],
+					"destination": [
+						"obj-prepend-drywet",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-drywet",
+						0
+					],
+					"destination": [
+						"obj-gen",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-loaded",
+						0
+					],
+					"destination": [
+						"obj-ui-drywet",
 						0
 					]
 				}
@@ -2047,7 +2279,7 @@
 						9
 					],
 					"destination": [
-						"obj-ui-drywet",
+						"obj-ui-master_on",
 						0
 					]
 				}
@@ -2060,6 +2292,18 @@
 					],
 					"destination": [
 						"obj-ui-volume",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-preset-unpack",
+						11
+					],
+					"destination": [
+						"obj-ui-drywet",
 						0
 					]
 				}
@@ -2540,6 +2784,138 @@
 					],
 					"destination": [
 						"obj-preset-unpack",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-dist_on",
+						0
+					],
+					"destination": [
+						"obj-display-dist",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-mech",
+						0
+					],
+					"destination": [
+						"obj-display-dist",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-tube",
+						0
+					],
+					"destination": [
+						"obj-display-dist",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-filter_on",
+						0
+					],
+					"destination": [
+						"obj-display-filter",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-cutoff",
+						0
+					],
+					"destination": [
+						"obj-display-filter",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-res",
+						0
+					],
+					"destination": [
+						"obj-display-filter",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-comp_on",
+						0
+					],
+					"destination": [
+						"obj-display-comp",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-comp",
+						0
+					],
+					"destination": [
+						"obj-display-comp",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-loaded",
+						0
+					],
+					"destination": [
+						"obj-dspstate",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-dspstate",
+						1
+					],
+					"destination": [
+						"obj-prepend-sr",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-prepend-sr",
+						0
+					],
+					"destination": [
+						"obj-display-filter",
 						0
 					]
 				}
