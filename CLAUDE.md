@@ -44,6 +44,6 @@ DSP は camelcrusher-rebuilt の `src/core/ModernProcessor.cpp`（元のプラ�
 - リリース（配布）：
   - Freeze したデバイスを `dist/CMLKrusher-<バージョン>.amxd` に置き、コミットする。`dist/` には 1 つだけ置く（新しい版を入れたら古い方は消す）。ファイル名がリリースのバージョンになる。
   - 作り方：`device/CMLKrusher.amxd` を Live で開き、編集画面で Freeze → Save As で `dist/` に保存する。⌘S で `device/CMLKrusher.amxd` を上書きしない（Freeze した版になり、`.gendsp` や `.js` を作り直しても反映されなくなる）。
-  - 確認：`python3 tools/package_release.py`。中の `.gendsp` と 2 つの `.js` が `device/` のものと同じか、パッチが `device/CMLKrusher.amxd` と同じかを確かめる。違えば、Freeze し直す。
-  - `main` に push すると、`.github/workflows/release.yml` が同じ確認をして、zip（デバイスと README）を GitHub Release（タグ `v<バージョン>`）に上げる。出したことのあるバージョンなら何もしない。
+  - 確認：`python3 tools/check_release.py`。中の `.gendsp` と 2 つの `.js` が `device/` のものと同じか、パッチが `device/CMLKrusher.amxd` と同じかを確かめる。違えば、Freeze し直す。
+  - `main` に push すると、`.github/workflows/release.yml` が同じ確認をして、`.amxd` をそのまま GitHub Release（タグ `v<バージョン>`）に添付する。出したことのあるバージョンなら何もしない。
   - `device/` の `.gendsp`、`.js`、`.amxd` を変えたら、次のリリースの前に Freeze し直す（しないと確認で止まる）。

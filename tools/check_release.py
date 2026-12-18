@@ -1,4 +1,4 @@
-"""Check the frozen device in dist/ and pack it for a GitHub Release.
+"""Check the frozen device in dist/ before it is released.
 
 dist/ holds one file, the frozen device: dist/CMLKrusher-<version>.amxd. Its
 name gives the release version. Before packing, this checks that the file was
@@ -8,22 +8,17 @@ frozen from the current sources:
     byte for byte the same as those in device/
   - its patch (objects and patch cords) is the same as device/CMLKrusher.amxd
 
-Then it writes, in build/release/:
+Then it writes the release notes to build/release/notes.md and prints the
+version. .github/workflows/release.yml runs it and attaches the .amxd itself to
+the release; it can also be run by hand to check a freeze before pushing.
 
-  - CMLKrusher-<version>.zip: the device and README.md
-  - notes.md: the release notes
-
-and prints the version. .github/workflows/release.yml runs it; it can also be
-run by hand to check a freeze before pushing.
-
-  python3 tools/package_release.py
+  python3 tools/check_release.py
 """
 
 import json
 import pathlib
 import re
 import sys
-import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -42,8 +37,8 @@ or Camel Audio. It is provided as is, without warranty.
 
 ## Install
 
-1. Download `CMLKrusher-{version}.zip` below and unzip it.
-2. Drag `CMLKrusher-{version}.amxd` onto an audio track in Live.
+Download `CMLKrusher-{version}.amxd` below and drag it onto an audio track in
+Live.
 
 To find it in Live's browser later, put the `.amxd` in your User Library \
 (for example `User Library/Presets/Audio Effects/Max Audio Effect`), or add \
@@ -57,7 +52,7 @@ add-on). Works with Max 8 and later.
 
 
 def fail(message):
-    sys.exit(f"package_release: {message}")
+    sys.exit(f"check_release: {message}")
 
 
 def patcher(data):
@@ -103,10 +98,6 @@ def main():
     check(frozen)
 
     OUT.mkdir(parents=True, exist_ok=True)
-    archive = OUT / f"CMLKrusher-{version}.zip"
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
-        zipped.write(frozen, frozen.name)
-        zipped.write(ROOT / "README.md", "README.md")
     (OUT / "notes.md").write_text(NOTES.format(version=version))
     print(version)
 

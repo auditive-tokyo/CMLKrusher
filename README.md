@@ -15,8 +15,8 @@ The DSP was written from our own static analysis of the original plug-in, the sa
 
 ## Download and install
 
-1. Download `CMLKrusher-<version>.zip` from [GitHub Releases](https://github.com/auditive-tokyo/CMLKrusher/releases/latest) and unzip it.
-2. Drag `CMLKrusher-<version>.amxd` onto an audio track in Live.
+1. Download `CMLKrusher-<version>.amxd` from [GitHub Releases](https://github.com/auditive-tokyo/CMLKrusher/releases/latest).
+2. Drag it onto an audio track in Live.
 
 Dragging a device into a track does not add it to Live's browser. To find it there later, put the `.amxd` in your User Library (for example `User Library/Presets/Audio Effects/Max Audio Effect`), or add its folder under Places with "Add Folder…".
 
@@ -49,8 +49,8 @@ python3 tests/check_random.py
 
 1. Open `device/CMLKrusher.amxd` in Live and the Max editor, and click Freeze Device.
 2. Save As `dist/CMLKrusher-<version>.amxd`, and delete the previous file in `dist/`. Do not save over `device/CMLKrusher.amxd`.
-3. Check it: `python3 tools/package_release.py` fails if the freeze holds older sources than `device/`.
-4. Push to `main`. `.github/workflows/release.yml` checks the file again, zips it with this README, and publishes the release `v<version>`.
+3. Check it: `python3 tools/check_release.py` fails if the freeze holds older sources than `device/`.
+4. Push to `main`. `.github/workflows/release.yml` checks the file again and publishes the release `v<version>` with the `.amxd` attached.
 
 ## Requirements
 

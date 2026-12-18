@@ -22,28 +22,28 @@ concurrency:
 
 jobs:
   release:
-    name: Check, pack and publish
+    name: Check and publish
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
       # Fails if the device was frozen from older sources than those in device/.
-      - name: Check and pack the frozen device
-        id: pack
+      - name: Check the frozen device
+        id: check
         run: |
-          version="$(python3 tools/package_release.py)"
+          version="$(python3 tools/check_release.py)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.pack.outputs.version }}
+          VERSION: ${{ steps.check.outputs.version }}
         run: |
           if gh release view "v$VERSION" >/dev/null 2>&1; then
             echo "::warning::v$VERSION is already released. Save the device under a new version in dist/ to release it."
             exit 0
           fi
-          gh release create "v$VERSION" "build/release/CMLKrusher-$VERSION.zip" \
+          gh release create "v$VERSION" "dist/CMLKrusher-$VERSION.amxd" \
             --title "CMLKrusher $VERSION" \
             --notes-file build/release/notes.md \
             --target "$GITHUB_SHA"
