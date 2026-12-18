@@ -3,7 +3,11 @@
 
 // gen operators
 function abs(x) { return Math.abs(x); }
-function sign(x) { return x > 0 ? 1 : (x < 0 ? -1 : 0); }
+function sign(x) {
+	if (x > 0) return 1;
+	if (x < 0) return -1;
+	return 0;
+}
 function min(a, b) { return Math.min(a, b); }
 function max(a, b) { return Math.max(a, b); }
 function clamp(x, lo, hi) { return Math.min(Math.max(x, lo), hi); }

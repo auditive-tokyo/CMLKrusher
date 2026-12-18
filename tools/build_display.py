@@ -23,7 +23,11 @@ TARGET = ROOT / "device" / "cmlkrusher_display.js"
 
 PRELUDE = """\
 function abs(x) { return Math.abs(x); }
-function sign(x) { return x > 0 ? 1 : (x < 0 ? -1 : 0); }
+function sign(x) {
+	if (x > 0) return 1;
+	if (x < 0) return -1;
+	return 0;
+}
 function min(a, b) { return Math.min(a, b); }
 function max(a, b) { return Math.max(a, b); }
 function clamp(x, lo, hi) { return Math.min(Math.max(x, lo), hi); }
@@ -53,6 +57,43 @@ def split_top_level(expression):
     return parts
 
 
+def translate_return(line):
+    """GenExpr's 'return a, b;' as 'return [a, b];'. Other lines stay as they are."""
+    statement = line.lstrip()
+    keyword = "return"
+    if not (statement.startswith(keyword) and statement[len(keyword):len(keyword) + 1].isspace()
+            and statement.endswith(";")):
+        return line
+    values = split_top_level(statement[len(keyword):-1].strip())
+    if len(values) < 2:
+        return line
+    indent = line[:len(line) - len(statement)]
+    return f"{indent}return [{', '.join(values)}];"
+
+
+def read_body(lines, index):
+    """The lines of a function body that starts at lines[index], and the index after it."""
+    body, depth = [], 1
+    while depth > 0:
+        line = lines[index].split("//", 1)[0].rstrip()
+        index += 1
+        depth += line.count("{") - line.count("}")
+        if depth > 0 and line.strip():
+            body.append(translate_return(line))
+    return body, index
+
+
+def assigned_locals(body, arguments):
+    """Names the body assigns that are not arguments, in order: they need a var."""
+    assigned = []
+    for line in body:
+        target = re.match(r"\s*(\w+)\s*=(?!=)", line)
+        name = target.group(1) if target else None
+        if name and name not in arguments and name not in assigned:
+            assigned.append(name)
+    return assigned
+
+
 def translate_functions(source):
     """The GenExpr file's top-level functions, as ES5 JavaScript."""
     out = []
@@ -65,23 +106,8 @@ def translate_functions(source):
             continue
         name, args = header.groups()
         arguments = {a.strip() for a in args.split(",") if a.strip()}
-        body, depth = [], 1
-        while depth > 0:
-            line = lines[index].split("//", 1)[0].rstrip()
-            index += 1
-            depth += line.count("{") - line.count("}")
-            if depth == 0 or not line.strip():
-                continue
-            returned = re.match(r"(\s*)return\s+(.*);$", line)
-            if returned and len(split_top_level(returned.group(2))) > 1:
-                indent, expression = returned.groups()
-                line = f"{indent}return [{', '.join(split_top_level(expression))}];"
-            body.append(line)
-        assigned = []
-        for line in body:
-            target = re.match(r"\s*(\w+)\s*=(?!=)", line)
-            if target and target.group(1) not in arguments and target.group(1) not in assigned:
-                assigned.append(target.group(1))
+        body, index = read_body(lines, index)
+        assigned = assigned_locals(body, arguments)
         out.append(f"function {name}({args}) {{")
         if assigned:
             out.append(f"\tvar {', '.join(assigned)};")
