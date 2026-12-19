@@ -2,6 +2,8 @@
 
 A free Max for Live audio effect for Ableton Live: a CamelCrusher-style distortion, resonant low-pass filter and compressor in one device.
 
+![CMLKrusher in Ableton Live](docs/screenshot.png)
+
 The DSP was written from our own static analysis of the original plug-in, the same analysis behind the DSP of our plug-in rebuild, [camelcrusher-rebuilt](https://github.com/auditive-tokyo/camelcrusher-rebuilt), and it is checked against that rebuild's C++ DSP. It covers the whole chain, not only the distortion:
 
 - **Mech** and **Tube** distortion
@@ -30,6 +32,7 @@ Dragging a device into a track does not add it to Live's browser. To find it the
 - `device/cmlkrusher_random.js` — the script behind the Random button
 - `device/CMLKrusher.amxd` — the device, not frozen: it loads the `.gendsp` and `.js` files next to it
 - `dist/CMLKrusher-<version>.amxd` — the frozen device for release, with those files inside
+- `docs/screenshot.png` — the device in Live, for this README and the download pages
 - `presets/factory.json` — the factory presets, imported from camelcrusher-rebuilt by `tools/import_factory_presets.py`
 - `tests/` — runs the GenExpr outside Max and compares it with camelcrusher-rebuilt's C++ DSP
 
