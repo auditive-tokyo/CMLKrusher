@@ -29,7 +29,7 @@
       "comp": 0.815,
       "phat": 1.0,
       "master_on": 1.0,
-      "drywet": 0.0,
+      "drywet": 1.0,
       "volume": 0.655
     }
   },
@@ -63,7 +63,7 @@
       "comp": 0.71,
       "phat": 0.0,
       "master_on": 1.0,
-      "drywet": 0.615,
+      "drywet": 1.0,
       "volume": 0.84
     }
   },
