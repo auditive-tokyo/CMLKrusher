@@ -59,3 +59,7 @@ python3 tests/check_random.py
 ## Requirements
 
 Ableton Live with Max for Live (Live Suite, or Standard with the Max for Live add-on). Works with Max 8 and later.
+
+## License
+
+Apache License 2.0, the same as camelcrusher-rebuilt. See [LICENSE](LICENSE).
