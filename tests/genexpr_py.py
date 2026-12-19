@@ -16,6 +16,7 @@ def sign(x): return (x > 0) - (x < 0)
 def clamp(x, lo, hi): return min(max(x, lo), hi)
 def fixdenorm(x): return 0.0 if x != 0.0 and abs(x) < 2.2250738585072014e-308 else x
 log10 = math.log10
+floor = math.floor
 pow_ = math.pow
 cos = math.cos
 sin = math.sin

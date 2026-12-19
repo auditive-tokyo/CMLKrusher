@@ -8,6 +8,8 @@
 //   -> dry/wet mix -> volume -> hard clip at +-0.9999
 //
 // Like the original, the controls are read once every 64 frames (a "slice"):
+//   - cutoff, resonance, compressor amount, mix and volume follow their knobs
+//     in a 10 ms straight line; each slice uses the value at its end
 //   - the filter cutoff glides to its new value across the slice, with the
 //     coefficients refreshed every 16 frames; resonance changes at once
 //   - the compressor's input gain uses the amount of the previous slice
@@ -155,6 +157,33 @@ History c_ig(1);
 History c_gain(1);
 History c_rec(0);
 
+// Smoothed knobs: 10 ms straight-line ramps, as in the original. A ramp
+// moves only at a slice start, by the slice's 64 frames, and only while its
+// section is on; it gives the value reached at the end of the slice. Mech and
+// Tube are not smoothed: the original moves their ramp by the whole host
+// buffer first, so with usual buffer sizes they change at once.
+History r_init(0);
+History rc_start(1);
+History rc_target(1);
+History rc_value(1);
+History rc_elapsed(0);
+History rr_start(0);
+History rr_target(0);
+History rr_value(0);
+History rr_elapsed(0);
+History ra_start(0);
+History ra_target(0);
+History ra_value(0);
+History ra_elapsed(0);
+History rm_start(1);
+History rm_target(1);
+History rm_value(1);
+History rm_elapsed(0);
+History rv_start(1);
+History rv_target(1);
+History rv_value(1);
+History rv_elapsed(0);
+
 // Mix and volume.
 History m_init(0);
 History m_last_mix(1);
@@ -212,7 +241,89 @@ mgain = m_gain;
 mmixinc = m_mix_inc;
 mgaininc = m_gain_inc;
 
+rinit = r_init;
+rcs = rc_start;
+rct = rc_target;
+rcv = rc_value;
+rce = rc_elapsed;
+rrs = rr_start;
+rrt = rr_target;
+rrv = rr_value;
+rre = rr_elapsed;
+ras = ra_start;
+rat = ra_target;
+rav = ra_value;
+rae = ra_elapsed;
+rms = rm_start;
+rmt = rm_target;
+rmv = rm_value;
+rme = rm_elapsed;
+rvs = rv_start;
+rvt = rv_target;
+rvv = rv_value;
+rve = rv_elapsed;
+
 sr = samplerate;
+
+// ---------------------------------------------------------------- ramp targets
+
+// Knob changes are taken in on every frame, even while bypassed. A new target
+// starts a fresh 10 ms ramp from where the value is now.
+rlen = max(floor(sr * 0.01 + 0.000001), 1);
+tc = clamp(cutoff, 0, 1);
+tr = clamp(res, 0, 1);
+ta = clamp(comp, 0, 1);
+tm = clamp(drywet, 0, 1);
+tv = clamp(volume, 0, 1);
+if (rinit == 0) {
+	// On load the knobs start where they are, without a ramp.
+	rcs = tc;
+	rct = tc;
+	rcv = tc;
+	rce = rlen;
+	rrs = tr;
+	rrt = tr;
+	rrv = tr;
+	rre = rlen;
+	ras = ta;
+	rat = ta;
+	rav = ta;
+	rae = rlen;
+	rms = tm;
+	rmt = tm;
+	rmv = tm;
+	rme = rlen;
+	rvs = tv;
+	rvt = tv;
+	rvv = tv;
+	rve = rlen;
+	rinit = 1;
+}
+if (tc != rct) {
+	rcs = rcv;
+	rct = tc;
+	rce = 0;
+}
+if (tr != rrt) {
+	rrs = rrv;
+	rrt = tr;
+	rre = 0;
+}
+if (ta != rat) {
+	ras = rav;
+	rat = ta;
+	rae = 0;
+}
+if (tm != rmt) {
+	rms = rmv;
+	rmt = tm;
+	rme = 0;
+}
+if (tv != rvt) {
+	rvs = rvv;
+	rvt = tv;
+	rve = 0;
+}
 
 // ---------------------------------------------------------------- master
 
@@ -227,10 +338,17 @@ if (master_on >= 0.5) {
 		km = clamp(mech, 0, 1);
 		kt = clamp(tube, 0, 1);
 		kf = filter_on >= 0.5;
-		kc = clamp(cutoff, 0, 1);
-		kr = clamp(res, 0, 1);
 		kco = comp_on >= 0.5;
 		kph = phat >= 0.5;
+
+		if (kf) {
+			rce = min(rce + 64, rlen);
+			rcv = rcs + (rct - rcs) * (rce / rlen);
+			rre = min(rre + 64, rlen);
+			rrv = rrs + (rrt - rrs) * (rre / rlen);
+		}
+		kc = rcv;
+		kr = rrv;
 
 		if (kf) {
 			if (finit == 0) {
@@ -248,13 +366,19 @@ if (master_on >= 0.5) {
 		}
 
 		if (kco) {
+			rae = min(rae + 64, rlen);
+			rav = ras + (rat - ras) * (rae / rlen);
 			// The input gain comes from the previous slice's amount.
 			cig = 1 / (1 - capplied);
-			capplied = min(clamp(comp, 0, 1), 0.99);
+			capplied = min(rav, 0.99);
 		}
 
-		target_mix = clamp(drywet, 0, 1);
-		target_gain = pow(clamp(volume, 0, 1), 2.737);
+		rme = min(rme + 64, rlen);
+		rmv = rms + (rmt - rms) * (rme / rlen);
+		rve = min(rve + 64, rlen);
+		rvv = rvs + (rvt - rvs) * (rve / rlen);
+		target_mix = rmv;
+		target_gain = pow(rvv, 2.737);
 		if (minit == 0) {
 			mlastmix = target_mix;
 			mlastgain = target_gain;
@@ -428,3 +552,25 @@ m_mix = mmix;
 m_gain = mgain;
 m_mix_inc = mmixinc;
 m_gain_inc = mgaininc;
+
+r_init = rinit;
+rc_start = rcs;
+rc_target = rct;
+rc_value = rcv;
+rc_elapsed = rce;
+rr_start = rrs;
+rr_target = rrt;
+rr_value = rrv;
+rr_elapsed = rre;
+ra_start = ras;
+ra_target = rat;
+ra_value = rav;
+ra_elapsed = rae;
+rm_start = rms;
+rm_target = rmt;
+rm_value = rmv;
+rm_elapsed = rme;
+rv_start = rvs;
+rv_target = rvt;
+rv_value = rvv;
+rv_elapsed = rve;

@@ -72,6 +72,18 @@ SCENARIOS = {
                            "comp_on": 1, "comp": 0.6, "drywet": 0.8, "volume": 0.9}),
                       (64 * 30, {"cutoff": 0.8}), (64 * 31, {"master_on": 0}),
                       (64 * 60, {"master_on": 1}), (64 * 90, {"comp": 0.2})],
+    # 10 ms ramps: new targets mid-ramp, a knob turned while its section or
+    # Master is off (the ramp waits and finishes once it is back on).
+    "ramps": [(0, {"mech": 0.3, "filter_on": 1, "cutoff": 0.4, "res": 0.2,
+                   "comp_on": 1, "comp": 0.3, "drywet": 0.9, "volume": 0.7}),
+              (64 * 10, {"cutoff": 0.9, "res": 0.8, "comp": 0.8, "drywet": 0.2, "volume": 1.0}),
+              (64 * 13, {"cutoff": 0.1, "volume": 0.3}),
+              (64 * 14, {"res": 0.0, "drywet": 0.6}),
+              (64 * 30, {"filter_on": 0, "comp_on": 0}),
+              (64 * 31, {"cutoff": 0.7, "res": 0.6, "comp": 0.1}),
+              (64 * 40, {"filter_on": 1}), (64 * 50, {"comp_on": 1}),
+              (64 * 70, {"master_on": 0}), (64 * 71, {"volume": 0.9, "drywet": 1.0}),
+              (64 * 80, {"master_on": 1})],
 }
 
 

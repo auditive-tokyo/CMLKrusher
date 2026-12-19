@@ -10,6 +10,7 @@ The DSP was written from our own static analysis of the original plug-in, the sa
 - **Master**: **Volume** and **Dry/Wet**, and an on/off switch that bypasses the whole device, as in the original
 - the 20 factory presets of the original, in the **Preset** menu
 - **Random**: new settings for the sections that are on, drawn as the original draws them
+- knob smoothing as in the original: Cutoff, Res, Amount, Volume and Dry/Wet move to a new value over 10 ms, so automation and preset changes do not click
 
 > **Unofficial.** This project is not affiliated with or endorsed by Apple Inc. or Camel Audio. It is provided as is, without warranty.
 

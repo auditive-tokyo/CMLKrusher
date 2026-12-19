@@ -17,6 +17,7 @@ DSP は camelcrusher-rebuilt の `src/core/ModernProcessor.cpp`（元のプラ�
   - GenExpr を Python に変換して動かし（`tests/genexpr_py.py`）、camelcrusher-rebuilt の C++ と同じ入力で比べる。差が 5e-4 以下なら合格（C++ は float、gen~ は double なので、ぴったりは一致しない）。
   - 隣に camelcrusher-rebuilt があり、`build/libcamelcrusher_core.a` までビルドされている必要がある（場所は `CAMELCRUSHER_REBUILT_DIR` で変えられる）。
   - `genexpr_py.py` が分かるのは、このファイルで使っている GenExpr の書き方だけ。新しい書き方や gen の演算子を使ったら、そちらも直す。
+- つまみのスムージングは元と同じ 10 ms の直線（Cutoff、Res、Amount、Dry/Wet、Volume）。64 サンプルの区切りの最初に、区切りの長さだけ進め、区切りの終わりの値を使う。その部がオフの間は進めない。Mech と Tube はスムージングしない（元でも、普通のバッファの長さでは一度に変わるため）。rebuilt の `CrusherParameterRamp` と同じ動き。
 - GenExpr の注意：
   - `mix`、`step`、`scale` など、gen の演算子と同じ名前を変数や Param に使わない。
   - 状態（History）は先頭でローカル変数に読み、最後に書き戻す。History への書き込みがいつ見えるかに頼らない。
